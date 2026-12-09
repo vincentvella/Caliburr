@@ -32,6 +32,9 @@
 
 import sharp from 'sharp';
 
+// sharp 0.35's types don't reach its namespace through the default import; take composite()'s own.
+type OverlayOptions = Parameters<ReturnType<typeof sharp>['composite']>[0][number];
+
 const CANVAS = { width: 1284, height: 2778 };
 const BACKGROUND = '#0f0300';
 
@@ -124,7 +127,7 @@ async function assertFontsResolve() {
 async function main() {
   await assertFontsResolve();
 
-  const layers: sharp.OverlayOptions[] = [{ input: BEAN.file, left: BEAN.left, top: BEAN.top }];
+  const layers: OverlayOptions[] = [{ input: BEAN.file, left: BEAN.left, top: BEAN.top }];
 
   for (const t of TEXT) {
     // Render oversized, then place by measured ink box so the glyphs land on the
