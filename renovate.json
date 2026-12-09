@@ -37,6 +37,12 @@
       "description": "Hold ESLint at 9 until eslint-plugin-react supports 10 (its react/display-name rule crashes on 10).",
       "matchPackageNames": ["eslint", "@eslint/js"],
       "allowedVersions": "<10"
+    },
+    {
+      "description": "React and React Native move with the Expo SDK (expo install --fix on an SDK upgrade), not on their own: SDK 57 doesn't support React Native 0.88.",
+      "matchPackageNames": ["react", "react-dom", "react-native", "@types/react"],
+      "matchUpdateTypes": ["minor", "major"],
+      "enabled": false
     }
   ],
   "vulnerabilityAlerts": {
