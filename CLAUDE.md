@@ -150,7 +150,7 @@ step to inspect first.
 | `release-ios.yml`     | push → `release-ios`     | iOS production build → submit to App Store Connect          |
 | `release-android.yml` | push → `release-android` | Android production build → submit to Google Play (internal) |
 | `deploy-web.yml`      | push → `master`          | Deploy web to EAS Hosting (production)                      |
-| `preview.yml`         | pull request             | Web preview URL (no native builds: those cost EAS minutes) |
+| `preview.yml`         | pull request             | Web preview URL (no native builds: those cost EAS minutes)  |
 
 Native builds of a PR no longer run on EAS. Launchbay builds each `v*` tag locally
 (`launchbay tags watch` is set up for this repo; `launchbay build --platform all --ref <tag>` for a
