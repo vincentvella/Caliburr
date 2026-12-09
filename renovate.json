@@ -32,7 +32,15 @@
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "addLabels": ["major"]
+    },
+    {
+      "description": "Hold ESLint at 9 until eslint-plugin-react supports 10 (its react/display-name rule crashes on 10).",
+      "matchPackageNames": ["eslint", "@eslint/js"],
+      "allowedVersions": "<10"
     }
   ],
-  "vulnerabilityAlerts": { "labels": ["security"], "automerge": false }
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "automerge": false
+  }
 }
