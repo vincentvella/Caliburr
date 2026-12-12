@@ -1,0 +1,16 @@
+{
+  "$comment": "App Store Connect > App Compliance declarations for Caliburr, as answered on 2026-12-11. Caliburr is available in China mainland (one of 175 regions), so Apple asks these. Re-check an answer when the feature behind its reason changes.",
+  "chinaMainland": {
+    "securityAssessmentRequired": false,
+    "offersAigcServices": false
+  },
+  "reasons": {
+    "securityAssessmentRequired": "Apple's question names end-to-end encrypted instant messaging and distribution of AI-generated content as the features that need a Security Assessment. Caliburr has neither: no messaging or chat between users, and no AI anywhere in the code.",
+    "offersAigcServices": "No AI chatbots, image/video/voice generation or processing: no AI SDKs or model APIs in the app, edge functions or dependencies."
+  },
+  "notSetUp": {
+    "chinaMainlandIcpFilingNumber": "None. Caliburr has no ICP filing; if China mainland distribution ever matters, that's the next requirement.",
+    "vietnamGameLicense": "Not a game.",
+    "regulatedMedicalDevice": "Not applicable: not in Medical or Health and Fitness, and medicalOrTreatmentInformation is NONE (store/age-rating.json)."
+  }
+}
