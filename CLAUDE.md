@@ -167,6 +167,10 @@ Native builds of a PR no longer run on EAS. Launchbay builds each `v*` tag local
 (`launchbay tags watch` is set up for this repo; `launchbay build --platform all --ref <tag>` for a
 one-off).
 
+**App Store age rating:** the answers to App Store Connect's age-rating questionnaire live in
+`store/age-rating.json` (Apple's field names, with the code each answer rests on). When Apple adds
+questions or a feature changes, update that file rather than re-investigating the app.
+
 ```bash
 git push origin master:release-ios      # cut an iOS release (builds AND submits)
 git push origin master:release-android  # cut an Android release (builds AND submits)

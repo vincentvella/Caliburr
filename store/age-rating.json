@@ -1,0 +1,41 @@
+{
+  "$comment": "App Store Connect age rating answers for Caliburr (App Information > Age Ratings), keyed by Apple's own field names (the same ones the App Store Connect API's ageRatingDeclarations use). Last answered 2026-12-11 for 1.2.1; Apple calculated 13+ (16+ in 2 regions). Re-check an answer here when the feature behind its reason changes, rather than re-investigating from scratch.",
+  "calculatedRating": "13+",
+  "answers": {
+    "parentalControls": false,
+    "ageAssurance": false,
+    "unrestrictedWebAccess": false,
+    "userGeneratedContent": true,
+    "socialMedia": true,
+    "socialMediaAgeRestricted": false,
+    "messagingAndChat": false,
+    "sharedLocation": false,
+    "advertising": false,
+    "profanityOrCrudeHumor": "NONE",
+    "horrorOrFearThemes": "NONE",
+    "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+    "datingAndRelationships": false,
+    "medicalOrTreatmentInformation": "NONE",
+    "healthOrWellnessTopics": false,
+    "matureOrSuggestiveThemes": "NONE",
+    "sexualContentOrNudity": "NONE",
+    "sexualContentGraphicAndNudity": "NONE",
+    "violenceCartoonOrFantasy": "NONE",
+    "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "gunsOrOtherWeapons": "NONE",
+    "gambling": false,
+    "gamblingSimulated": "NONE",
+    "contests": "NONE",
+    "lootBox": false
+  },
+  "reasons": {
+    "userGeneratedContent": "Users publish brews (grinder, bean, method, notes) and 'I tried this' feedback that others see.",
+    "socialMedia": "The Explore tab (app/(tabs)/index.tsx) is a community feed of other users' brews ranked Trending / Top / New with upvotes, plus public user profiles (app/user/[id].tsx): user content spread through a feed.",
+    "socialMediaAgeRestricted": "No age check anywhere: no birthdate or minimum age in the app, terms or privacy policy, so under-13s aren't kept out of the feed.",
+    "sharedLocation": "No location features; expo-location isn't used.",
+    "datingAndRelationships": "No matching or dating features; people connect only around brews.",
+    "messagingAndChat": "No direct messages or chat between users.",
+    "advertising": "Free with no ads; an optional backer tier (RevenueCat) supports development."
+  }
+}
