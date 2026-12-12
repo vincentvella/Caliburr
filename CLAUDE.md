@@ -168,8 +168,10 @@ Native builds of a PR no longer run on EAS. Launchbay builds each `v*` tag local
 one-off).
 
 **App Store age rating:** the answers to App Store Connect's age-rating questionnaire live in
-`store/age-rating.json` (Apple's field names, with the code each answer rests on). When Apple adds
-questions or a feature changes, update that file rather than re-investigating the app.
+`store/age-rating.json` (Apple's field names, with the code each answer rests on), and the App
+Compliance declarations (China mainland Security Assessment and AIGC) in `store/compliance.json`.
+When Apple adds questions or a feature changes, update those files rather than re-investigating the
+app.
 
 ```bash
 git push origin master:release-ios      # cut an iOS release (builds AND submits)
