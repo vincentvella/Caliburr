@@ -149,23 +149,27 @@ not live anywhere argent can tell you about.
 
 ## Deployment
 
-EAS Workflows are **branch-triggered**, not triggered by merging to `master`.
-Workflow files live in `.eas/workflows/`.
+EAS Workflows in `.eas/workflows/` only deploy the web app. Native builds and store uploads run
+locally with Launchbay, not on EAS or from GitHub.
 
-Cutting a release means pushing `master` to a release branch. Both release
-workflows **build and submit to the store in one go** — there is no build-only
-step to inspect first.
+| Workflow         | Trigger         | Jobs                                                       |
+| ---------------- | --------------- | ---------------------------------------------------------- |
+| `deploy-web.yml` | push → `master` | Deploy web to EAS Hosting (production)                     |
+| `preview.yml`    | pull request    | Web preview URL (no native builds: those cost EAS minutes) |
 
-| Workflow              | Trigger                  | Jobs                                                        |
-| --------------------- | ------------------------ | ----------------------------------------------------------- |
-| `release-ios.yml`     | push → `release-ios`     | iOS production build → submit to App Store Connect          |
-| `release-android.yml` | push → `release-android` | Android production build → submit to Google Play (internal) |
-| `deploy-web.yml`      | push → `master`          | Deploy web to EAS Hosting (production)                      |
-| `preview.yml`         | pull request             | Web preview URL (no native builds: those cost EAS minutes)  |
+**Native releases** (Launchbay; builds get the EAS `production` environment's variables via
+`eas env:pull`, and `GOOGLE_SERVICES_FILE` from `launchbay secret`):
 
-Native builds of a PR no longer run on EAS. Launchbay builds each `v*` tag locally
-(`launchbay tags watch` is set up for this repo; `launchbay build --platform all --ref <tag>` for a
-one-off).
+```bash
+launchbay build --platform all --ref <branch-or-tag>             # build only
+launchbay submit --job <id> --notes "..."                        # upload: TestFlight / Play internal
+launchbay promote --platform android --to production --version-code <n>
+```
+
+`launchbay tags watch` builds each `v*` tag (no upload). Before submitting, launch the release
+build on a simulator and an emulator: 1.2.1 passed every build check and crashed on launch because
+its builds lacked the EAS environment. App Review submission is done in App Store Connect (the
+Launchbay ASC key can't change versions).
 
 **App Store age rating:** the answers to App Store Connect's age-rating questionnaire live in
 `store/age-rating.json` (Apple's field names, with the code each answer rests on), and the App
@@ -173,16 +177,9 @@ Compliance declarations (China mainland Security Assessment and AIGC) in `store/
 When Apple adds questions or a feature changes, update those files rather than re-investigating the
 app.
 
-```bash
-git push origin master:release-ios      # cut an iOS release (builds AND submits)
-git push origin master:release-android  # cut an Android release (builds AND submits)
-```
-
 **Manual workflow trigger:**
 
 ```bash
-bunx eas-cli@latest workflow:run release-ios.yml      # trigger iOS release manually
-bunx eas-cli@latest workflow:run release-android.yml  # trigger Android release manually
 bunx eas-cli@latest workflow:run preview.yml          # trigger preview manually
 ```
 
