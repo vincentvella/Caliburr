@@ -7,8 +7,7 @@ on:
 jobs:
   # Native preview builds no longer run here: every dependency PR (Renovate's Expo SDK bumps change
   # the native fingerprint) spent two EAS builds per push, mostly on failures. Native builds happen
-  # locally with Launchbay instead (`launchbay tags watch` builds each v* tag); the release-android
-  # and release-ios workflows still build on EAS when those branches are pushed.
+  # locally with Launchbay instead (`launchbay tags watch` builds each v* tag).
 
   # Web is cheap and every PR can change it, so it always runs.
   deploy_web_preview:
