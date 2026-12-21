@@ -5,7 +5,7 @@
     "npm:@expo-google-fonts/fraunces@~0.4.1": "0.4.1",
     "npm:@expo/vector-icons@^15.0.3": "15.1.1_expo-font@57.0.4_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo@57.0.34_expo-linking@57.0.14_expo-router@57.0.32_react-dom@19.2.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:@legendapp/list@^2.0.19": "2.0.19_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@types+react@19.2.18",
-    "npm:@react-native-async-storage/async-storage@2.2.0": "2.2.0_react-native@0.86.3_@babel+core@7.29.17_@types+react@19.2.18_react@19.2.3",
+    "npm:@react-native-async-storage/async-storage@2.2.1": "2.2.1_react-native@0.86.3",
     "npm:@react-native-community/datetimepicker@9.1.0": "9.1.0_expo@57.0.34_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react-dom@19.2.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:@react-native-google-signin/google-signin@^16.1.2": "16.2.0_expo@57.0.34_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react-dom@19.2.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:@react-navigation/native@^7.1.8": "7.5.1_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@types+react@19.2.18",
@@ -1658,8 +1658,8 @@
         "@types/react"
       ]
     },
-    "@react-native-async-storage/async-storage@2.2.0_react-native@0.86.3_@babel+core@7.29.17_@types+react@19.2.18_react@19.2.3": {
-      "integrity": "sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw==",
+    "@react-native-async-storage/async-storage@2.2.1_react-native@0.86.3": {
+      "integrity": "sha512-jbtOeR82ALggxdU1YdVeXrNXPdrWL3MdP+SpqS2as38FanEuFo82TuHkqcb7GGx8ni+ATyMSNB+92bWmN/TAkQ==",
       "dependencies": [
         "merge-options",
         "react-native"
@@ -6908,7 +6908,7 @@
         "npm:@expo-google-fonts/fraunces@~0.4.1",
         "npm:@expo/vector-icons@^15.0.3",
         "npm:@legendapp/list@^2.0.19",
-        "npm:@react-native-async-storage/async-storage@2.2.0",
+        "npm:@react-native-async-storage/async-storage@2.2.1",
         "npm:@react-native-community/datetimepicker@9.1.0",
         "npm:@react-native-google-signin/google-signin@^16.1.2",
         "npm:@react-navigation/native@^7.1.8",
