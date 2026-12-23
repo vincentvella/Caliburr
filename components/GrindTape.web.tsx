@@ -1,6 +1,7 @@
 import { textInputStyle } from '@/lib/styles';
 import { View, Text, TextInput } from 'react-native';
 import type { AdjustmentType } from '@/lib/types';
+import { microStepDecimals } from '@/lib/grindDecimals';
 
 interface GrindTapeProps {
   value: string;
@@ -21,7 +22,7 @@ function getRangeConfig(
     return { min: rMin, max: rMax, step: 1, format: (v: number) => String(Math.round(v)) };
   }
   if (adjustmentType === 'micro_stepped') {
-    const decimals = n >= 10 ? 1 : n >= 5 ? 1 : 0;
+    const decimals = microStepDecimals(n);
     return { min: rMin, max: rMax, step: 1 / n, format: (v: number) => v.toFixed(decimals) };
   }
   return { min: rMin, max: rMax, step: 0.1, format: (v: number) => v.toFixed(1) };
