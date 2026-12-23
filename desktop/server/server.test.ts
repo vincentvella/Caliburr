@@ -152,6 +152,28 @@ test('a fix is submitted as the admin and approved', async () => {
   supabase.invoked.length = 0;
 });
 
+test('a duplicate is merged by the database, in one call', async () => {
+  const { key, rev, note } = await find('verify:grinder:g2');
+  expect(note).toContain('0 recipes');
+  expect((await call('GET', '/targets')).data).toContainEqual({
+    type: 'grinder',
+    id: 'g1',
+    name: 'Baratza Encore',
+    verified: true,
+  });
+  const stale = await call('POST', '/merge', { key, rev: 'old', into: 'g1' });
+  expect(stale.data.error).toContain('changed since you loaded it');
+  expect(supabase.invoked).toEqual([]);
+
+  const kept = supabase.tables.grinders;
+  expect((await call('POST', '/merge', { key, rev, into: 'g1' })).data).toEqual({ ok: true });
+  expect(supabase.invoked).toEqual([
+    { fn: 'merge_equipment', body: { p_type: 'grinder', p_from: 'g2', p_into: 'g1' } },
+  ]);
+  supabase.tables.grinders = kept;
+  supabase.invoked.length = 0;
+});
+
 test('decisions reach the right place and leave the queue', async () => {
   for (const [key, action] of [
     ['edit:grinder:e1', 'reject'],

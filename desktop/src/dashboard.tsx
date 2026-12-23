@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } fro
 
 import { ItemCard } from './item-card';
 import type { Api } from './server';
-import { KINDS, QUEUES, type Item, type Kind, type Review } from './types';
+import { KINDS, QUEUES, type Item, type Kind, type Review, type Target } from './types';
 import { Button, C, T } from './ui';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -12,12 +12,14 @@ const isPending = (r?: Review) => r?.status === 'queued' || r?.status === 'runni
 function useQueues(api: Api) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
+  const [targets, setTargets] = useState<Target[]>([]);
   const [error, setError] = useState('');
 
   const refresh = useCallback(async () => {
     try {
       setItems(await api<Item[]>('GET', '/items'));
       setReviews(await api<Record<string, Review>>('GET', '/reviews'));
+      setTargets(await api<Target[]>('GET', '/targets'));
       setError('');
     } catch (e) {
       setError(message(e));
@@ -37,13 +39,13 @@ function useQueues(api: Api) {
     return () => clearInterval(timer);
   }, [api, working]);
 
-  return { items, reviews, setReviews, error, refresh };
+  return { items, targets, reviews, setReviews, error, refresh };
 }
 
 type Props = { api: Api; email: string; onSignedOut: () => void };
 
 export function Dashboard({ api, email, onSignedOut }: Props) {
-  const { items, reviews, setReviews, error, refresh } = useQueues(api);
+  const { items, targets, reviews, setReviews, error, refresh } = useQueues(api);
   const [kind, setKind] = useState<Kind>('edit');
   const [acting, setActing] = useState(false);
 
@@ -84,15 +86,30 @@ export function Dashboard({ api, email, onSignedOut }: Props) {
     if (failed.length) Alert.alert('Some of that did not go through', failed.join('\n'));
   }
 
-  async function applyFixes(item: Item, values: Record<string, string>) {
+  async function change(verb: 'fix' | 'merge', item: Item, body: object) {
     setActing(true);
     try {
-      await api('POST', '/fix', { key: item.key, rev: item.rev, values });
+      await api('POST', `/${verb}`, { key: item.key, rev: item.rev, ...body });
     } catch (e) {
-      Alert.alert(`Could not fix ${item.title}`, message(e));
+      Alert.alert(`Could not ${verb} ${item.title}`, message(e));
     }
     await refresh();
     setActing(false);
+  }
+
+  function confirmMerge(item: Item, target: Target) {
+    Alert.alert(
+      `Merge ${item.title} into ${target.name}?`,
+      `Its recipes, and everyone who has it saved, move to ${target.name}. Then ${item.title} is deleted. This can't be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Merge',
+          style: 'destructive',
+          onPress: () => change('merge', item, { into: target.id }),
+        },
+      ],
+    );
   }
 
   function confirmAll() {
@@ -170,7 +187,9 @@ export function Dashboard({ api, email, onSignedOut }: Props) {
                 busy={acting}
                 onAct={(i, action) => apply([{ item: i, action }])}
                 onReview={(i) => ask([i])}
-                onFix={applyFixes}
+                onFix={(i, values) => change('fix', i, { values })}
+                targets={targets}
+                onMerge={confirmMerge}
               />
             ))}
           </ScrollView>

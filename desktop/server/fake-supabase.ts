@@ -15,6 +15,7 @@ const grinder = (id: string, over: object = {}): Row => ({
   image_status: null,
   verified: true,
   votes: [],
+  recipes: [{ count: 0 }],
   ...over,
 });
 
@@ -76,7 +77,7 @@ export function fakeSupabase({ isAdmin = true, port = 0 } = {}) {
     port,
     async fetch(req) {
       const url = new URL(req.url);
-      const [area, , name = ''] = url.pathname.split('/').filter(Boolean);
+      const [area, , name = '', fn = ''] = url.pathname.split('/').filter(Boolean);
       if (area === 'auth') {
         if (name === 'logout') return new Response(null, { status: 204 });
         if (name === 'authorize') {
@@ -108,6 +109,13 @@ export function fakeSupabase({ isAdmin = true, port = 0 } = {}) {
         );
         if (equipment && body.action === 'verify') equipment.verified = true;
         return Response.json({ ok: true });
+      }
+      if (name === 'rpc') {
+        const body = (await req.json()) as Record<string, string>;
+        invoked.push({ fn, body });
+        const table = body.p_type === 'grinder' ? 'grinders' : 'brew_machines';
+        tables[table] = tables[table].filter((row) => row.id !== body.p_from);
+        return new Response(null, { status: 204 });
       }
       if (req.method === 'POST') {
         const row = (await req.json()) as object;

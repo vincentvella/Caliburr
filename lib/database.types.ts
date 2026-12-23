@@ -789,6 +789,10 @@ export type Database = {
           tries_received: number
         }[]
       }
+      merge_equipment: {
+        Args: { p_from: string; p_into: string; p_type: string }
+        Returns: undefined
+      }
     }
     Enums: {
       adjustment_type: "stepped" | "stepless" | "micro_stepped"

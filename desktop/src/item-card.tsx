@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Image, Linking, StyleSheet, TextInput, View } from 'react-native';
 
-import { QUEUES, type Check, type Evidence, type Item, type Review } from './types';
+import { MergePicker } from './merge-picker';
+import { QUEUES, type Check, type Evidence, type Item, type Review, type Target } from './types';
 import { Button, C, T } from './ui';
 
 type Props = {
@@ -11,9 +12,13 @@ type Props = {
   onAct: (item: Item, action: string) => void;
   onReview: (item: Item) => void;
   onFix: (item: Item, values: Record<string, string>) => void;
+  targets: Target[];
+  onMerge: (item: Item, target: Target) => void;
 };
 
-export function ItemCard({ item, review, busy, onAct, onReview, onFix }: Props) {
+export function ItemCard(props: Props) {
+  const { item, review, busy, onAct, onReview, onFix, targets, onMerge } = props;
+  const [merging, setMerging] = useState(false);
   const { actions } = QUEUES[item.kind];
   const pending = review?.status === 'queued' || review?.status === 'running';
   return (
@@ -68,6 +73,14 @@ export function ItemCard({ item, review, busy, onAct, onReview, onFix }: Props) 
             onPress={() => onAct(item, action)}
           />
         ))}
+        {item.fields && (
+          <Button
+            title={merging ? 'Cancel merge' : 'Merge into…'}
+            label={`${merging ? 'Cancel merging' : 'Merge'} ${item.title}`}
+            disabled={busy}
+            onPress={() => setMerging(!merging)}
+          />
+        )}
         <View style={styles.flex} />
         <Button
           title={review && !pending ? 'Ask Claude again' : 'Ask Claude'}
@@ -76,6 +89,9 @@ export function ItemCard({ item, review, busy, onAct, onReview, onFix }: Props) 
           onPress={() => onReview(item)}
         />
       </View>
+      {merging && (
+        <MergePicker item={item} targets={targets} busy={busy} onPick={(t) => onMerge(item, t)} />
+      )}
     </View>
   );
 }
