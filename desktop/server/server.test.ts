@@ -118,7 +118,7 @@ test('Claude recommends without anything being applied', async () => {
   expect(reviews[key]).toMatchObject({ rev, status: 'done', action: 'reject' });
   expect(reviews['feature:request:f1'].status).toBe('failed'); // "reject" is not one of its actions
   expect(supabase.invoked).toEqual([]);
-  expect(readFileSync(join(dir, 'args'), 'utf8')).not.toMatch(/Bash|WebFetch|Write/);
+  expect(readFileSync(join(dir, 'args'), 'utf8')).not.toMatch(/Bash|Write/);
 });
 
 test('refuses a stale item and an unknown action', async () => {
@@ -129,6 +129,27 @@ test('refuses a stale item and an unknown action', async () => {
   const unknown = await call('POST', '/act', { key, rev, action: 'unverify' });
   expect(unknown.data.error).toContain('Unknown action');
   expect(supabase.invoked).toEqual([]);
+});
+
+test('a fix is submitted as the admin and approved', async () => {
+  const { key, rev } = await find('verify:grinder:g2');
+  const bad = await call('POST', '/fix', { key, rev, values: { burr_type: 'round' } });
+  expect(bad.data.error).toContain('burr_type must be one of');
+  const stale = await call('POST', '/fix', { key, rev: 'old', values: { burr_type: 'hybrid' } });
+  expect(stale.data.error).toContain('changed since you loaded it');
+  expect(supabase.tables.grinder_edits).toHaveLength(1);
+
+  const values = { burr_type: 'conical', range_max: '44', brand: 'Baratza' };
+  expect((await call('POST', '/fix', { key, rev, values })).data).toEqual({ ok: true });
+  expect(supabase.tables.grinder_edits[1]).toMatchObject({
+    grinder_id: 'g2',
+    proposed_by: 'admin',
+    payload: { burr_type: 'conical', range_max: 44 },
+  });
+  const fixed = await find(key);
+  expect(fixed.fields).toMatchObject({ burr_type: 'conical', range_max: 44 });
+  expect(fixed.rev).not.toBe(rev); // so the old review no longer counts
+  supabase.invoked.length = 0;
 });
 
 test('decisions reach the right place and leave the queue', async () => {

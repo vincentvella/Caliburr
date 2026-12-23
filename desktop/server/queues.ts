@@ -8,14 +8,15 @@ import {
   MACHINE_EDIT_FIELDS,
   pickAllowed,
 } from '../../supabase/functions/review-equipment-edit/payload.ts';
+import { buildPayload, fixableFields, type EquipmentType } from './fixes';
 import { KINDS, QUEUES, type Fact, type Item, type Kind } from '../src/types';
 
 type Db = SupabaseClient<Database>;
 type Equipment = Tables<'grinders'> | Tables<'brew_machines'>;
-type EquipmentType = 'grinder' | 'machine';
 
 const text = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : String(v));
-const label = (field: string) => field.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+export const label = (field: string) =>
+  field.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const day = (iso: string) => iso.slice(0, 10);
 const fieldsOf = (type: EquipmentType) =>
   type === 'grinder' ? GRINDER_EDIT_FIELDS : MACHINE_EDIT_FIELDS;
@@ -26,7 +27,7 @@ function item(
   id: string,
   rest: Omit<Item, 'key' | 'kind' | 'rev'>,
 ): Item {
-  const { note: _, ...seen } = rest;
+  const { note: _, fields: __, ...seen } = rest; // `facts` already covers `fields`
   return {
     key: `${kind}:${type}:${id}`,
     kind,
@@ -123,6 +124,9 @@ const LOAD: Record<Kind, (db: Db) => Promise<Item[]>> = {
         title: `${row.brand} ${row.model}`,
         note: `${type} · ${row.votes.length}/5 votes`,
         facts: equipmentFacts(type, row),
+        fields: Object.fromEntries(
+          fixableFields(type).map((f) => [f, (row as Record<string, unknown>)[f] ?? null]),
+        ) as Item['fields'],
         imageUrl: row.image_url ?? undefined,
       });
     return [...rows(grinders).map(toItem('grinder')), ...rows(machines).map(toItem('machine'))];
@@ -220,15 +224,53 @@ function updated(res: { data: unknown[] | null; error: { message: string } | nul
   if (!rows(res).length) throw new Error('Nothing was updated. It may already be handled.');
 }
 
+/** The edge functions apply to whatever the row holds now, so check it is still what was reviewed. */
+async function loadReviewed(db: Db, kind: Kind, key: string, rev: string) {
+  const current = (await LOAD[kind](db)).find((i) => i.key === key);
+  if (!current) throw new Error('Already handled somewhere else.');
+  if (current.rev !== rev) throw new Error('This changed since you loaded it. Have another look.');
+  return current;
+}
+
+/**
+ * Corrects unverified equipment the way any change to it is made: an edit, submitted as the admin and
+ * approved straight away. If approving fails, the edit stays in the edits queue.
+ */
+export async function fix(db: Db, key: string, rev: string, values: Record<string, unknown>) {
+  const [kind, type, id] = key.split(':') as [Kind, EquipmentType, string];
+  if (kind !== 'verify') throw new Error(`Cannot fix ${key}`);
+  const { fields = {} } = await loadReviewed(db, kind, key, rev);
+  const payload = buildPayload(type, fields, values);
+  if (!Object.keys(payload).length) throw new Error('Those values are already in place.');
+
+  const { data } = await db.auth.getSession();
+  const edit = { proposed_by: data.session?.user.id, payload };
+  const [created] = rows(
+    type === 'grinder'
+      ? await db
+          .from('grinder_edits')
+          .insert({ ...edit, grinder_id: id })
+          .select('id')
+      : await db
+          .from('machine_edits')
+          .insert({ ...edit, machine_id: id })
+          .select('id'),
+  );
+  try {
+    const body = { editId: created.id, editType: type, action: 'approve' };
+    await invoke(db, 'review-equipment-edit', body);
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    throw new Error(`${why}. The fix is waiting in Equipment edits.`);
+  }
+}
+
 export async function act(db: Db, key: string, rev: string, action: string) {
   const [kind, type, id] = key.split(':') as [Kind, string, string];
   if (!Object.hasOwn(QUEUES, kind) || !Object.hasOwn(QUEUES[kind].actions, action)) {
     throw new Error(`Unknown action ${action} for ${key}`);
   }
-  // The edge functions apply to whatever the row holds now, so check it is still what was reviewed.
-  const current = (await LOAD[kind](db)).find((i) => i.key === key);
-  if (!current) throw new Error('Already handled somewhere else.');
-  if (current.rev !== rev) throw new Error('This changed since you loaded it. Have another look.');
+  await loadReviewed(db, kind, key, rev);
 
   switch (kind) {
     case 'edit':
