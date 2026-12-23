@@ -190,3 +190,21 @@ bunx eas-cli@latest build -p ios --profile production          # iOS build only
 bunx eas-cli@latest build -p ios --profile production --submit # build + submit
 bunx expo export --platform web && bunx eas-cli@latest deploy --prod  # web deploy only
 ```
+
+## Desktop admin (`desktop/`)
+
+A Basalt Mac app for working the admin queues with Claude. It is its own package (React Native 0.88, not the phone app's).
+
+```bash
+cd desktop && bun install
+bun run macos --build   # first time: compiles Hermes and React Native, tens of minutes
+bun run macos           # after that
+bun run typecheck && bun run test
+```
+
+- `server/` is a local bun process the app starts. It holds the admin's Supabase session, loads the queues (`queues.ts`) and runs `claude -p` once per item (`claude.ts`). It reads the Supabase URL and anon key from the root `.env.local`.
+- Claude only recommends. It gets web search (plus the one image under review) and no database access, because it reads text typed by app users. Decisions go through the same admin edge functions and RLS as `app/admin/`. Never give the server a service-role key.
+- Sign-in is Google or Apple in the browser, returning to `http://127.0.0.1:<port>/callback`. Supabase accepts any port on `127.0.0.1`, but rejects `localhost`.
+- `react-native-worklets` and `react-native-reanimated` are unused but must stay in `desktop/package.json`. Basalt compiles whichever copy it finds up the tree, and the root's older one does not build.
+- To try it without real data, start `fakeSupabase({ port: 8199 })` from `server/fake-supabase.ts` and launch with `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:8199 CALIBURR_ADMIN_DATA=<temp folder>`.
+- Recipes, users, backers and stats are still only in `app/admin/`.
