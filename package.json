@@ -12,6 +12,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "typecheck": "tsc",
+    "test": "bun test lib",
     "validate": "bun run typecheck && bun run lint && bun run format",
     "eas-build-on-success": "bun run scripts/sentry-release.ts",
     "gen:types": "supabase gen types typescript --project-id rmudbcyozoddlsxklxhq > lib/database.types.ts"

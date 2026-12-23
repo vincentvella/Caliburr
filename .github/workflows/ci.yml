@@ -26,6 +26,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Validate (typecheck, lint, format)
         run: bun run validate
+      - run: bun run test
 
   edge-functions:
     name: Edge functions (Deno)

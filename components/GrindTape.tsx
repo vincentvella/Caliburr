@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TextInput, useWindowDimensions } from 'react-na
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import type { AdjustmentType } from '@/lib/types';
 import { haptics } from '@/lib/haptics';
+import { microStepDecimals } from '@/lib/grindDecimals';
 
 interface GrindTapeProps {
   value: string;
@@ -36,7 +37,7 @@ function getTapeConfig(
     case 'micro_stepped': {
       const n = stepsPerUnit;
       const pxPerTick = Math.max(8, Math.round(100 / n));
-      const decimals = n >= 10 ? 1 : n >= 5 ? 1 : 0;
+      const decimals = microStepDecimals(n);
       return {
         step: 1 / n,
         min: rangeMin,
