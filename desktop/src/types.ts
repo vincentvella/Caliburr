@@ -39,6 +39,9 @@ export type Item = {
   rev: string;
 };
 
+/** A grinder or machine that a duplicate can be merged into. */
+export type Target = { type: string; id: string; name: string; verified: boolean };
+
 export type Review = {
   rev: string;
   status: 'queued' | 'running' | 'done' | 'failed';

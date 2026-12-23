@@ -9,7 +9,7 @@ import {
   pickAllowed,
 } from '../../supabase/functions/review-equipment-edit/payload.ts';
 import { buildPayload, fixableFields, type EquipmentType } from './fixes';
-import { KINDS, QUEUES, type Fact, type Item, type Kind } from '../src/types';
+import { KINDS, QUEUES, type Fact, type Item, type Kind, type Target } from '../src/types';
 
 type Db = SupabaseClient<Database>;
 type Equipment = Tables<'grinders'> | Tables<'brew_machines'>;
@@ -110,25 +110,27 @@ const LOAD: Record<Kind, (db: Db) => Promise<Item[]>> = {
     const [grinders, machines] = await Promise.all([
       db
         .from('grinders')
-        .select('*, votes:grinder_verifications(user_id)')
+        .select('*, votes:grinder_verifications(user_id), recipes(count)')
         .eq('verified', false)
         .order('created_at', { ascending: false }),
       db
         .from('brew_machines')
-        .select('*, votes:machine_verifications(user_id)')
+        .select('*, votes:machine_verifications(user_id), recipes(count)')
         .eq('verified', false)
         .order('created_at', { ascending: false }),
     ]);
-    const toItem = (type: EquipmentType) => (row: Equipment & { votes: unknown[] }) =>
-      item('verify', type, row.id, {
-        title: `${row.brand} ${row.model}`,
-        note: `${type} · ${row.votes.length}/5 votes`,
-        facts: equipmentFacts(type, row),
-        fields: Object.fromEntries(
-          fixableFields(type).map((f) => [f, (row as Record<string, unknown>)[f] ?? null]),
-        ) as Item['fields'],
-        imageUrl: row.image_url ?? undefined,
-      });
+    const toItem =
+      (type: EquipmentType) =>
+      (row: Equipment & { votes: unknown[]; recipes: { count: number }[] }) =>
+        item('verify', type, row.id, {
+          title: `${row.brand} ${row.model}`,
+          note: `${type} · ${row.votes.length}/5 votes · ${row.recipes[0].count} ${row.recipes[0].count === 1 ? 'recipe' : 'recipes'}`,
+          facts: equipmentFacts(type, row),
+          fields: Object.fromEntries(
+            fixableFields(type).map((f) => [f, (row as Record<string, unknown>)[f] ?? null]),
+          ) as Item['fields'],
+          imageUrl: row.image_url ?? undefined,
+        });
     return [...rows(grinders).map(toItem('grinder')), ...rows(machines).map(toItem('machine'))];
   },
 
@@ -209,6 +211,24 @@ const LOAD: Record<Kind, (db: Db) => Promise<Item[]>> = {
 export const loadAll = async (db: Db) =>
   (await Promise.all(KINDS.map((kind) => LOAD[kind](db)))).flat();
 
+// shortcut: Supabase returns at most 1000 rows per table, page through them if the catalogue gets there.
+export async function loadTargets(db: Db): Promise<Target[]> {
+  const columns = 'id, brand, model, verified';
+  const [grinders, machines] = await Promise.all([
+    db.from('grinders').select(columns).order('brand').order('model'),
+    db.from('brew_machines').select(columns).order('brand').order('model'),
+  ]);
+  const toTarget =
+    (type: EquipmentType) =>
+    ({ id, brand, model, verified }: Pick<Equipment, 'id' | 'brand' | 'model' | 'verified'>) => ({
+      type,
+      id,
+      name: `${brand} ${model}`,
+      verified,
+    });
+  return [...rows(grinders).map(toTarget('grinder')), ...rows(machines).map(toTarget('machine'))];
+}
+
 async function invoke(db: Db, fn: string, body: object) {
   const { error } = await db.functions.invoke(fn, { body });
   if (!error) return;
@@ -263,6 +283,15 @@ export async function fix(db: Db, key: string, rev: string, values: Record<strin
     const why = e instanceof Error ? e.message : String(e);
     throw new Error(`${why}. The fix is waiting in Equipment edits.`);
   }
+}
+
+/** Moves everything that uses this duplicate to `into`, then deletes it. The database does both or neither. */
+export async function merge(db: Db, key: string, rev: string, into: string) {
+  const [kind, type, id] = key.split(':') as [Kind, EquipmentType, string];
+  if (kind !== 'verify') throw new Error(`Cannot merge ${key}`);
+  await loadReviewed(db, kind, key, rev);
+  const { error } = await db.rpc('merge_equipment', { p_type: type, p_from: id, p_into: into });
+  if (error) throw new Error(error.message);
 }
 
 export async function act(db: Db, key: string, rev: string, action: string) {
