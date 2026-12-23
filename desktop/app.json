@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Caliburr Admin",
+    "slug": "caliburr-admin",
+    "version": "1.0.0",
+    "icon": "../assets/images/icon.png",
+    "ios": { "bundleIdentifier": "com.vellapps.caliburr.admin" }
+  },
+  "basalt": { "desktops": ["macos"] }
+}

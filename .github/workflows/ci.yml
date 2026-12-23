@@ -7,7 +7,7 @@ name: CI
 # react-hooks/refs are currently warnings by deliberate decision — see the note
 # in eslint.config.js. Everything else is an error.
 #
-# Two jobs, because the repo has two type systems. `bun run typecheck` covers the
+# Separate jobs, because the repo has separate type systems. `bun run typecheck` covers the
 # app; tsconfig.json excludes supabase/functions, since those are Deno modules
 # importing from https://esm.sh and tsc cannot resolve them. Deno checks those.
 on:
@@ -45,3 +45,18 @@ jobs:
       # only ever run when someone remembers to run them locally.
       - name: Test edge functions
         run: deno test --allow-net supabase/functions/
+
+  desktop:
+    name: Desktop admin (types, server tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test

@@ -5,3 +5,8 @@ web-build
 expo-env.d.ts
 uniwind-types.d.ts
 lib/database.types.ts
+
+# desktop app: native build output, and its server path
+desktop/.basalt
+desktop/build
+desktop/src/paths.gen.ts
