@@ -84,6 +84,17 @@ export function Dashboard({ api, email, onSignedOut }: Props) {
     if (failed.length) Alert.alert('Some of that did not go through', failed.join('\n'));
   }
 
+  async function applyFixes(item: Item, values: Record<string, string>) {
+    setActing(true);
+    try {
+      await api('POST', '/fix', { key: item.key, rev: item.rev, values });
+    } catch (e) {
+      Alert.alert(`Could not fix ${item.title}`, message(e));
+    }
+    await refresh();
+    setActing(false);
+  }
+
   function confirmAll() {
     Alert.alert(
       `Apply ${confident.length} of Claude's suggestions?`,
@@ -159,6 +170,7 @@ export function Dashboard({ api, email, onSignedOut }: Props) {
                 busy={acting}
                 onAct={(i, action) => apply([{ item: i, action }])}
                 onReview={(i) => ask([i])}
+                onFix={applyFixes}
               />
             ))}
           </ScrollView>

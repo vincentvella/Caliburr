@@ -98,12 +98,22 @@ export function fakeSupabase({ isAdmin = true, port = 0 } = {}) {
         const body = (await req.json()) as Record<string, string>;
         invoked.push({ fn: name, body });
         const edit = tables.grinder_edits.find((e) => e.id === body.editId);
-        if (edit) edit.status = 'done';
+        if (edit) {
+          edit.status = 'done';
+          const target = tables.grinders.find((g) => g.id === edit.grinder_id);
+          if (target && body.action === 'approve') Object.assign(target, edit.payload);
+        }
         const equipment = [...tables.grinders, ...tables.brew_machines].find(
           (row) => row.id === body.equipmentId,
         );
-        if (equipment) equipment.verified = true;
+        if (equipment && body.action === 'verify') equipment.verified = true;
         return Response.json({ ok: true });
+      }
+      if (req.method === 'POST') {
+        const row = (await req.json()) as object;
+        const id = `new${tables[name].length}`;
+        tables[name].push({ id, status: 'pending', ...row });
+        return Response.json([{ id }], { status: 201 });
       }
       const matches = (tables[name] ?? []).filter((row) =>
         [...url.searchParams].every(([column, filter]) => {

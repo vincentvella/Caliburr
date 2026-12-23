@@ -4,6 +4,25 @@ export type Kind = 'edit' | 'image' | 'verify' | 'report' | 'support' | 'feature
 /** `before` is only present when this item proposes changing the value. */
 export type Fact = { label: string; value: string; before?: string };
 
+export type Evidence = {
+  /** The source's own words. */
+  quote: string;
+  url: string;
+  from: 'manufacturer' | 'retailer' | 'review' | 'forum';
+  /** Whether the server found the quote on that page; missing when the page could not be read. */
+  onPage?: boolean;
+};
+
+/** What Claude found out about one field. */
+export type Check = {
+  field: string;
+  label: string;
+  status: 'correct' | 'wrong' | 'missing' | 'unconfirmed';
+  /** The value the evidence supports. Empty clears the field, or means nothing was found. */
+  value: string;
+  evidence: Evidence[];
+};
+
 export type Item = {
   /** `kind:table:id`, unique across queues. */
   key: string;
@@ -14,6 +33,8 @@ export type Item = {
   facts: Fact[];
   body?: string;
   imageUrl?: string;
+  /** Current values of the fields that can be fixed. Only for equipment waiting for verification. */
+  fields?: Record<string, string | number | null>;
   /** Hash of what the reviewer sees; an action is refused if the item no longer matches it. */
   rev: string;
 };
@@ -26,6 +47,8 @@ export type Review = {
   confidence?: 'high' | 'medium' | 'low';
   reason?: string;
   sources?: string[];
+  /** Only for equipment edits and verification. */
+  checks?: Check[];
   error?: string;
 };
 

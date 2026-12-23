@@ -9,7 +9,7 @@ import { parseEnv } from 'node:util';
 import type { Database } from '../../lib/database.types';
 import type { Item, Review } from '../src/types';
 import { review } from './claude';
-import { act, loadAll } from './queues';
+import { act, fix, loadAll } from './queues';
 
 const TOKEN = process.env.CALIBURR_ADMIN_TOKEN;
 const envFile = join(import.meta.dir, '../../.env.local');
@@ -158,6 +158,9 @@ async function handle(route: string, body: Record<string, unknown>): Promise<unk
       return Object.fromEntries(reviews);
     case 'POST /act':
       await act(db, String(body.key), String(body.rev), String(body.action));
+      return { ok: true };
+    case 'POST /fix':
+      await fix(db, String(body.key), String(body.rev), body.values as Record<string, unknown>);
       return { ok: true };
     default:
       throw new Error(`No route ${route}`);
