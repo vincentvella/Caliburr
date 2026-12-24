@@ -152,6 +152,31 @@ test('a fix is submitted as the admin and approved', async () => {
   supabase.invoked.length = 0;
 });
 
+test('a pending edit can be corrected instead of approved or rejected', async () => {
+  const { grinder_edits: edits } = supabase.tables;
+  const [theirs] = edits;
+  const payload = theirs.payload;
+  theirs.payload = { model: 'Encore ESP', burr_type: 'flat', image_url: 'https://x.test/new.jpg' };
+  const { key, rev, proposed } = await find('edit:grinder:e1');
+  expect(proposed).toMatchObject({ brand: 'Baratza', model: 'Encore ESP', burr_type: 'flat' });
+
+  const values = { brand: 'Baratza', model: 'Encore ESP', burr_type: 'conical', range_max: '40' };
+  expect((await call('POST', '/fix', { key, rev, values })).data).toEqual({ ok: true });
+  const mine = edits[edits.length - 1];
+  expect(mine).toMatchObject({ grinder_id: 'g1', proposed_by: 'admin' });
+  expect(mine.payload).toEqual({ model: 'Encore ESP', image_url: 'https://x.test/new.jpg' });
+  expect(supabase.invoked.map(({ body }) => [body.editId, body.action])).toEqual([
+    [mine.id, 'approve'],
+    ['e1', 'reject'],
+  ]);
+
+  const [equipment] = supabase.tables.grinders;
+  expect(equipment).toMatchObject({ model: 'Encore ESP', burr_type: 'conical' });
+  Object.assign(equipment, { model: 'Encore', image_url: null });
+  Object.assign(theirs, { payload, status: 'pending' });
+  supabase.invoked.length = 0;
+});
+
 test('a duplicate is merged by the database, in one call', async () => {
   const { key, rev, note } = await find('verify:grinder:g2');
   expect(note).toContain('0 recipes');

@@ -27,7 +27,7 @@ function item(
   id: string,
   rest: Omit<Item, 'key' | 'kind' | 'rev'>,
 ): Item {
-  const { note: _, fields: __, ...seen } = rest; // `facts` already covers `fields`
+  const { note: _, fields: __, proposed: ___, ...seen } = rest; // `facts` already covers the values
   return {
     key: `${kind}:${type}:${id}`,
     kind,
@@ -43,6 +43,11 @@ function equipmentFacts(type: EquipmentType, row: Equipment): Fact[] {
     ...fieldsOf(type).map((f) => ({ label: label(f), value: text(values[f]) })),
   ];
 }
+
+const valuesOf = (type: EquipmentType, row: object) =>
+  Object.fromEntries(
+    fixableFields(type).map((f) => [f, (row as Record<string, unknown>)[f] ?? null]),
+  ) as NonNullable<Item['fields']>;
 
 /** Shows exactly what approving would write: `pickAllowed` is the edge function's own filter. */
 export function editItem(
@@ -61,6 +66,7 @@ export function editItem(
     title: `${current.brand} ${current.model}`,
     note: `${day(edit.created_at)} · ${changed} ${changed === 1 ? 'field' : 'fields'} changed`,
     facts,
+    proposed: valuesOf(type, { ...current, ...payload }),
     imageUrl: text(payload.image_url ?? current.image_url).replace('—', '') || undefined,
   });
 }
@@ -126,9 +132,7 @@ const LOAD: Record<Kind, (db: Db) => Promise<Item[]>> = {
           title: `${row.brand} ${row.model}`,
           note: `${type} · ${row.votes.length}/5 votes · ${row.recipes[0].count} ${row.recipes[0].count === 1 ? 'recipe' : 'recipes'}`,
           facts: equipmentFacts(type, row),
-          fields: Object.fromEntries(
-            fixableFields(type).map((f) => [f, (row as Record<string, unknown>)[f] ?? null]),
-          ) as Item['fields'],
+          fields: valuesOf(type, row),
           imageUrl: row.image_url ?? undefined,
         });
     return [...rows(grinders).map(toItem('grinder')), ...rows(machines).map(toItem('machine'))];
@@ -252,15 +256,37 @@ async function loadReviewed(db: Db, kind: Kind, key: string, rev: string) {
   return current;
 }
 
+async function loadEdit(db: Db, type: EquipmentType, id: string) {
+  const [edit] = rows<{ payload: unknown; equipment: Equipment }>(
+    type === 'grinder'
+      ? await db.from('grinder_edits').select('payload, equipment:grinders(*)').eq('id', id)
+      : await db.from('machine_edits').select('payload, equipment:brew_machines(*)').eq('id', id),
+  );
+  return edit;
+}
+
 /**
- * Corrects unverified equipment the way any change to it is made: an edit, submitted as the admin and
- * approved straight away. If approving fails, the edit stays in the edits queue.
+ * Corrects equipment the way any change to it is made: an edit, submitted as the admin and approved
+ * straight away. If approving fails, the edit stays in the edits queue. Correcting someone's pending
+ * edit applies the corrected version first and only then rejects theirs, so nothing is lost halfway.
  */
 export async function fix(db: Db, key: string, rev: string, values: Record<string, unknown>) {
   const [kind, type, id] = key.split(':') as [Kind, EquipmentType, string];
-  if (kind !== 'verify') throw new Error(`Cannot fix ${key}`);
+  if (kind !== 'verify' && kind !== 'edit') throw new Error(`Cannot fix ${key}`);
   const { fields = {} } = await loadReviewed(db, kind, key, rev);
-  const payload = buildPayload(type, fields, values);
+  const original = kind === 'edit' ? await loadEdit(db, type, id) : undefined;
+  const equipmentId = original?.equipment.id ?? id;
+  const payload: Record<string, string | number | null> = buildPayload(
+    type,
+    original?.equipment ?? fields,
+    values,
+  );
+  if (original) {
+    // The form has no image field, so a new photo in their edit comes along as it is.
+    const now = original.equipment.image_url;
+    const theirs = pickAllowed(original.payload, fieldsOf(type), now).payload;
+    if ('image_status' in theirs) payload.image_url = theirs.image_url as string | null;
+  }
   if (!Object.keys(payload).length) throw new Error('Those values are already in place.');
 
   const { data } = await db.auth.getSession();
@@ -269,11 +295,11 @@ export async function fix(db: Db, key: string, rev: string, values: Record<strin
     type === 'grinder'
       ? await db
           .from('grinder_edits')
-          .insert({ ...edit, grinder_id: id })
+          .insert({ ...edit, grinder_id: equipmentId })
           .select('id')
       : await db
           .from('machine_edits')
-          .insert({ ...edit, machine_id: id })
+          .insert({ ...edit, machine_id: equipmentId })
           .select('id'),
   );
   try {
@@ -282,6 +308,13 @@ export async function fix(db: Db, key: string, rev: string, values: Record<strin
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     throw new Error(`${why}. The fix is waiting in Equipment edits.`);
+  }
+  if (!original) return;
+  try {
+    await invoke(db, 'review-equipment-edit', { editId: id, editType: type, action: 'reject' });
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    throw new Error(`Your version is applied, but the original edit still needs rejecting: ${why}`);
   }
 }
 

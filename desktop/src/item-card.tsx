@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Linking, StyleSheet, TextInput, View } from 'react-native';
 
 import { MergePicker } from './merge-picker';
+import { ValueForm } from './value-form';
 import { QUEUES, type Check, type Evidence, type Item, type Review, type Target } from './types';
 import { Button, C, T } from './ui';
 
@@ -18,7 +19,10 @@ type Props = {
 
 export function ItemCard(props: Props) {
   const { item, review, busy, onAct, onReview, onFix, targets, onMerge } = props;
-  const [merging, setMerging] = useState(false);
+  const [open, setOpen] = useState<'edit' | 'merge' | null>(null);
+  const toggle = (panel: 'edit' | 'merge') => setOpen(open === panel ? null : panel);
+  const merging = open === 'merge';
+  const values = item.proposed ?? item.fields;
   const { actions } = QUEUES[item.kind];
   const pending = review?.status === 'queued' || review?.status === 'running';
   return (
@@ -73,12 +77,20 @@ export function ItemCard(props: Props) {
             onPress={() => onAct(item, action)}
           />
         ))}
+        {values && (
+          <Button
+            title={open === 'edit' ? 'Cancel editing' : 'Edit values…'}
+            label={`${open === 'edit' ? 'Cancel editing' : 'Edit values for'} ${item.title}`}
+            disabled={busy}
+            onPress={() => toggle('edit')}
+          />
+        )}
         {item.fields && (
           <Button
             title={merging ? 'Cancel merge' : 'Merge into…'}
             label={`${merging ? 'Cancel merging' : 'Merge'} ${item.title}`}
             disabled={busy}
-            onPress={() => setMerging(!merging)}
+            onPress={() => toggle('merge')}
           />
         )}
         <View style={styles.flex} />
@@ -89,6 +101,19 @@ export function ItemCard(props: Props) {
           onPress={() => onReview(item)}
         />
       </View>
+      {open === 'edit' && values && (
+        <ValueForm
+          item={item}
+          values={{
+            ...values,
+            ...Object.fromEntries(
+              (review?.checks ?? []).filter(needsChange).map((c) => [c.field, c.value]),
+            ),
+          }}
+          busy={busy}
+          onSave={(changed) => onFix(item, changed)}
+        />
+      )}
       {merging && (
         <MergePicker item={item} targets={targets} busy={busy} onPick={(t) => onMerge(item, t)} />
       )}
