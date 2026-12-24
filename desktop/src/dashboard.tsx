@@ -181,7 +181,7 @@ export function Dashboard({ api, email, onSignedOut }: Props) {
           <ScrollView key={kind} contentContainerStyle={styles.list}>
             {shown.map((item) => (
               <ItemCard
-                key={item.key}
+                key={`${item.key}:${item.rev}`} // a saved change closes the form; a failed one keeps it
                 item={item}
                 review={reviewOf(item)}
                 busy={acting}
