@@ -148,10 +148,10 @@ begin
 
     -- French press
     (seed_user_id, encore_id,       brazil_id,         'french_press','18',  30.0, null,  240, 94.0, 15.0, 'medium',      '4 min steep. Chocolate and nuts, heavy body.', 19),
-    (seed_user_id, niche_zero_id,   costa_rica_id,     'french_press','30',  28.0, null,  270, 93.0, 16.0, 'medium',      'Break crust at 4min, decant at 8min.', 11),
+    (seed_user_id, niche_zero_id,   costa_rica_id,     'french_press','45',  28.0, null,  480, 93.0, 16.0, 'medium',      'Break crust at 4min, decant at 8min.', 11),
 
     -- Moka pot
-    (seed_user_id, encore_id,       guatemala_id,      'moka_pot',   '5',    18.0, null,  null, null, null, 'medium',     'Medium-fine. Low heat, lid open. Stop before splutter.', 16),
+    (seed_user_id, encore_id,       guatemala_id,      'moka_pot',   '15',   18.0, null,  null, null, null, 'medium',     'Medium-fine. Low heat, lid open. Stop before splutter.', 16),
     (seed_user_id, timemore_id,     brazil_id,         'moka_pot',   '8',    18.0, null,  null, null, null, 'medium_dark','Classic bittersweet espresso-style shot.', 9)
   ;
 end $$;
