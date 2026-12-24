@@ -35,6 +35,8 @@ export type Item = {
   imageUrl?: string;
   /** Current values of the fields that can be fixed. Only for equipment waiting for verification. */
   fields?: Record<string, string | number | null>;
+  /** Only for edits: every fixable field as it would be if the edit were approved. */
+  proposed?: Record<string, string | number | null>;
   /** Hash of what the reviewer sees; an action is refused if the item no longer matches it. */
   rev: string;
 };
