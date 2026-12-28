@@ -7,7 +7,7 @@
       "dependencies": {
         "@supabase/supabase-js": "^2.101.0",
         "basalt-appkit": "0.2.17",
-        "basalt-core": "0.2.11",
+        "basalt-core": "0.2.17",
         "basalt-subprocess": "0.2.11",
         "expo": "~58.0.26",
         "react": "19.3.0",
@@ -449,7 +449,7 @@
 
     "basalt-appkit": ["basalt-appkit@0.2.17", "", { "dependencies": { "basalt-core": "0.2.17" }, "peerDependencies": { "react": "*", "react-native": "*" } }, "sha512-eWMiN0uK7HL+lM0KDfafnmfPysADS84TCBx3xvptGDBOPLLzGwN/tgRLXZdtqlyF5vqRQX1MjBpAIcaJSIEFcA=="],
 
-    "basalt-core": ["basalt-core@0.2.11", "", { "dependencies": { "@babel/runtime": "^7.25.0" }, "peerDependencies": { "react": "*", "react-native": "*" }, "bin": { "basalt": "dist/cli/basalt.js", "basalt-core": "dist/cli/basalt.js", "basalt-bundle": "dist/cli/bundle-cli.js" } }, "sha512-kRYAODjIJ0mRb0iKSGJdDEqM62I4qu97jQFIJ9VHa8TsdEJskKiDmy1DTSP5Lho7OukuxG3vxSdbdW0R0KIhPA=="],
+    "basalt-core": ["basalt-core@0.2.17", "", { "dependencies": { "@babel/runtime": "^7.25.0" }, "peerDependencies": { "react": "*", "react-native": "*" }, "bin": { "basalt": "dist/cli/basalt.js", "basalt-core": "dist/cli/basalt.js", "basalt-bundle": "dist/cli/bundle-cli.js" } }, "sha512-KdRmDHFw7POS2aaULPwiz3SUliDPKIK7vw/gWTdPBh+5tV8cMvuJnvHuz2CG9scSW/4vaT3KsuEqIFMuDoI3+w=="],
 
     "basalt-subprocess": ["basalt-subprocess@0.2.11", "", { "dependencies": { "basalt-core": "0.2.11" }, "peerDependencies": { "react": "*", "react-native": "*" } }, "sha512-tWfQ7+0mF712EK0TSmXTC2Apu7qhhYXPbldoKIZ7uyKCEVgTq9L2A3Qt+kfnOuq5Q5G4QqRq5OTJOAIIrtUITw=="],
 
@@ -1215,7 +1215,7 @@
 
     "babel-preset-expo/flow-parser": ["flow-parser@0.340.0", "", { "dependencies": { "flow-estree": "0.340.0" } }, "sha512-zB1DgZcBVes/hHj/upWKLhukHAIkj+6g2o0yVnxCxS1Wyi/YLX513w8XpFLJ7/LUrbSE7CIHJAEZ94smHujt9Q=="],
 
-    "basalt-appkit/basalt-core": ["basalt-core@0.2.17", "", { "dependencies": { "@babel/runtime": "^7.25.0" }, "peerDependencies": { "react": "*", "react-native": "*" }, "bin": { "basalt": "dist/cli/basalt.js", "basalt-core": "dist/cli/basalt.js", "basalt-bundle": "dist/cli/bundle-cli.js" } }, "sha512-KdRmDHFw7POS2aaULPwiz3SUliDPKIK7vw/gWTdPBh+5tV8cMvuJnvHuz2CG9scSW/4vaT3KsuEqIFMuDoI3+w=="],
+    "basalt-subprocess/basalt-core": ["basalt-core@0.2.11", "", { "dependencies": { "@babel/runtime": "^7.25.0" }, "peerDependencies": { "react": "*", "react-native": "*" }, "bin": { "basalt": "dist/cli/basalt.js", "basalt-core": "dist/cli/basalt.js", "basalt-bundle": "dist/cli/bundle-cli.js" } }, "sha512-kRYAODjIJ0mRb0iKSGJdDEqM62I4qu97jQFIJ9VHa8TsdEJskKiDmy1DTSP5Lho7OukuxG3vxSdbdW0R0KIhPA=="],
 
     "chalk/ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
 
