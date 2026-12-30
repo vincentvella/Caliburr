@@ -17,6 +17,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useFocusEffect, router } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import { type RecipeWithJoins, type BrewMethod, BREW_METHOD_LABELS } from '@/lib/types';
 import { Constants } from '@/lib/database.types';
@@ -427,6 +428,8 @@ export default function ExploreScreen() {
           prev.map((r) => (r.id === recipeId ? { ...r, upvotes: r.upvotes - 1 } : r)),
         );
         Alert.alert('Error', 'Failed to upvote. Please try again.');
+      } else {
+        usage?.capture('recipe upvoted', {});
       }
     }
   }

@@ -33,6 +33,8 @@ import { registerPushToken } from '@/lib/pushTokens';
 import { useNotificationDeepLink } from '@/lib/notifications';
 import Constants from 'expo-constants';
 import * as Sentry from '@sentry/react-native';
+import { routeName, useCountUsage } from 'tidecount/react-native';
+import { usage } from '@/lib/usage';
 
 // Skip Sentry on simulators/emulators — local dev noise isn't worth tracking
 // and screenshot runs hit error paths intentionally. Constants.isDevice is
@@ -167,6 +169,15 @@ function useAuthGate(session: Session | null, ready: boolean, isRecovery: boolea
   }, [session, ready, segments, isRecovery]);
 }
 
+function CountUsage({ signedIn }: { signedIn: boolean }) {
+  const segments = useSegments();
+  // Explore is the tabs' index, so it has no name of its own. Signed out, it's only
+  // passed through on the way to sign-in.
+  const explore = signedIn && segments[0] === '(tabs)' ? 'explore' : '';
+  useCountUsage(usage, routeName(segments) || explore);
+  return null;
+}
+
 async function handleDeepLink(url: string) {
   // On web, Supabase JS handles URL-based session detection automatically
   // via `detectSessionInUrl`; calling exchangeCodeForSession ourselves
@@ -208,6 +219,7 @@ export default Sentry.wrap(function RootLayout() {
     <ThemeProvider>
       <BackerProvider>
         <ErrorBoundary>
+          <CountUsage signedIn={!!session} />
           <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />

@@ -12,6 +12,7 @@ import { router } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '@/lib/supabase';
+import { UsageSetting } from '@/components/UsageSetting';
 import { useTheme, type ThemePreference } from '@/lib/theme';
 import { useBetaAccess } from '@/hooks/useBetaAccess';
 import { AuthorRow } from '@/components/AuthorRow';
@@ -276,6 +277,7 @@ export default function ProfileScreen() {
             onPress={() => WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL)}
           />
           <SettingsRow label="Terms of Use" onPress={() => WebBrowser.openBrowserAsync(TOS_URL)} />
+          <UsageSetting />
         </View>
 
         {/* Appearance — hidden on web, controlled via nav bar */}

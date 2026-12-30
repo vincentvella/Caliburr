@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 
 const SUPPORT_URL = 'https://caliburr.coffee/support';
 
-const EFFECTIVE_DATE = 'April 4, 2026';
+const EFFECTIVE_DATE = 'December 30, 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -76,9 +76,43 @@ export default function PrivacyPolicyScreen() {
               <Strong>Account metadata</Strong> — flags such as onboarding completion status, stored
               in your authentication profile.
             </Li>
+            <Li>
+              <Strong>Notification token</Strong> — if you allow notifications, a token that lets us
+              send them to your device.
+            </Li>
+            <Li>
+              <Strong>Crash and error reports</Strong> — what went wrong, your device type and
+              system version, your IP address, and sometimes your account ID.
+            </Li>
+            <Li>
+              <Strong>Purchases</Strong> — if you become a Backer, your subscription status. We
+              never see your card details.
+            </Li>
             <P className="mt-2">
-              We do not collect your location, contacts, camera roll, or any device identifiers. We
-              do not run third-party advertising or analytics SDKs.
+              We do not collect your precise location or contacts, and we only receive photos you
+              choose to add. We do not show ads or track you across other apps or websites.
+            </P>
+          </Section>
+
+          <Section title="Anonymous Usage">
+            <P>
+              The mobile app counts when it is opened, which screens are visited, and when a brew is
+              added, tried or upvoted, or gear is added. This shows us what is worth improving. Each
+              count comes with:
+            </P>
+            <Li>
+              A random ID made on your device, which is not connected to your account or email
+              address.
+            </Li>
+            <Li>The app&apos;s version, the kind of device and its system version.</Li>
+            <P className="mt-2">
+              It never includes your brews, gear, notes or anything you type. To stop it, turn off{' '}
+              <Strong>Profile → Share anonymous usage</Strong>. That also erases the random ID from
+              your device.
+            </P>
+            <P>
+              Separately, Expo, which provides part of the app, receives a count each time the app
+              is launched. The setting above does not change that.
             </P>
           </Section>
 
@@ -105,8 +139,29 @@ export default function PrivacyPolicyScreen() {
           <Section title="Data Sharing">
             <P>
               We do not sell, rent, or share your personal information with third parties for
-              marketing purposes. Your data is shared only with Supabase as our infrastructure
-              provider, and only as required to operate the service.
+              marketing purposes. These companies process data for us, only as required to operate
+              and improve the service:
+            </P>
+            <Li>
+              <Strong>Supabase</Strong> — accounts, brews, gear and photos.
+            </Li>
+            <Li>
+              <Strong>Sentry</Strong> — crash and error reports.
+            </Li>
+            <Li>
+              <Strong>RevenueCat</Strong> — Backer subscriptions, using your account ID.
+            </Li>
+            <Li>
+              <Strong>Expo</Strong> — notifications, app updates and launch counts.
+            </Li>
+            <Li>
+              <Strong>PostHog</Strong> — the anonymous usage counts. Your IP address reaches it when
+              a count is sent, but we have set it not to keep the address or work out your location
+              from it.
+            </Li>
+            <P className="mt-2">
+              If you sign in with Apple or Google, they handle that sign-in under their own
+              policies.
             </P>
           </Section>
 
@@ -124,9 +179,8 @@ export default function PrivacyPolicyScreen() {
 
           <Section title="Account Deletion">
             <P>
-              You can delete your account at any time from{' '}
-              <Strong>Profile → Account Settings → Delete Account</Strong> within the app. Upon
-              deletion:
+              You can delete your account at any time from <Strong>Profile → Delete Account</Strong>{' '}
+              within the app. Upon deletion:
             </P>
             <Li>Your email address and authentication credentials are permanently removed.</Li>
             <Li>
