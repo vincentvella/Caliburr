@@ -110,10 +110,6 @@ export default function PrivacyPolicyScreen() {
               <Strong>Profile → Share anonymous usage</Strong>. That also erases the random ID from
               your device.
             </P>
-            <P>
-              Separately, Expo, which provides part of the app, receives a count each time the app
-              is launched. The setting above does not change that.
-            </P>
           </Section>
 
           <Section title="How We Use Your Information">
@@ -152,7 +148,7 @@ export default function PrivacyPolicyScreen() {
               <Strong>RevenueCat</Strong> — Backer subscriptions, using your account ID.
             </Li>
             <Li>
-              <Strong>Expo</Strong> — notifications, app updates and launch counts.
+              <Strong>Expo</Strong> — notifications and app updates.
             </Li>
             <Li>
               <Strong>PostHog</Strong> — the anonymous usage counts. Your IP address reaches it when
