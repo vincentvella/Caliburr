@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 import { Platform } from 'react-native';
-import { openCounts } from 'tidecount';
+import { openCounts } from 'usagecount';
 
 import { storage } from './storage';
 

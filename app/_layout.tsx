@@ -33,7 +33,7 @@ import { registerPushToken } from '@/lib/pushTokens';
 import { useNotificationDeepLink } from '@/lib/notifications';
 import Constants from 'expo-constants';
 import * as Sentry from '@sentry/react-native';
-import { routeName, useCountUsage } from 'tidecount/react-native';
+import { routeName, useCountUsage } from 'usagecount/react-native';
 import { usage } from '@/lib/usage';
 
 // Skip Sentry on simulators/emulators — local dev noise isn't worth tracking

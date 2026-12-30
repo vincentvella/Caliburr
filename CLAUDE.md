@@ -101,7 +101,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=
 
 ## Anonymous usage counts
 
-`lib/usage.ts` sends them to PostHog through our own `tidecount` package. One PostHog project is
+`lib/usage.ts` sends them to PostHog through our own `usagecount` package. One PostHog project is
 shared by all our apps, so filter by `app` = `caliburr`. Send only what's in `Events`, never a name,
 note, record ID or account, and keep `app/privacy.tsx` and App Store Connect's privacy answers in
 step. The key is in `eas.json`'s production profile, so development builds and the website send
