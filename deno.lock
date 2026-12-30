@@ -30,7 +30,6 @@
     "npm:expo-haptics@~57.0.3": "57.0.3_expo@57.0.34_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react@19.2.3_react-dom@19.2.3_react-native@0.86.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:expo-image-manipulator@~57.0.23": "57.0.23_expo@57.0.34_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react@19.2.3_react-dom@19.2.3_react-native@0.86.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:expo-image-picker@~57.0.22": "57.0.22_expo@57.0.34_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react@19.2.3_react-dom@19.2.3_react-native@0.86.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
-    "npm:expo-insights@~57.0.23": "57.0.23_expo@57.0.34_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react@19.2.3_react-dom@19.2.3_react-native@0.86.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:expo-linking@~57.0.14": "57.0.14_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo@57.0.34_react-dom@19.2.3_react-native-web@0.21.4",
     "npm:expo-notifications@~57.0.26": "57.0.26_expo@57.0.34_react@19.2.3_react-native@0.86.3_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@expo+metro-runtime@57.0.19_@types+react@19.2.18_expo-linking@57.0.14_expo-router@57.0.32_react-dom@19.2.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_react-native-worklets@0.10.1_typescript@6.0.3",
     "npm:expo-router@~57.0.32": "57.0.32_@expo+log-box@57.0.5_@expo+metro-runtime@57.0.19_expo@57.0.34_expo-constants@57.0.25_expo-linking@57.0.14_react@19.2.3_react-dom@19.2.3_react-native@0.86.3_react-native-gesture-handler@3.5.1_react-native-reanimated@4.5.1_react-native-safe-area-context@5.7.0_react-native-screens@4.26.2_react-native-web@0.21.4_@babel+core@7.29.17_@expo+dom-webview@57.0.1_@types+react@19.2.18_expo-font@57.0.4_react-native-worklets@0.10.1",
@@ -6933,7 +6932,6 @@
         "npm:expo-haptics@~57.0.3",
         "npm:expo-image-manipulator@~57.0.23",
         "npm:expo-image-picker@~57.0.22",
-        "npm:expo-insights@~57.0.23",
         "npm:expo-linking@~57.0.14",
         "npm:expo-notifications@~57.0.26",
         "npm:expo-router@~57.0.32",
@@ -6961,7 +6959,8 @@
         "npm:sharp@0.35",
         "npm:tailwindcss@^4.2.2",
         "npm:typescript@~6.0.3",
-        "npm:uniwind@^1.6.1"
+        "npm:uniwind@^1.6.1",
+        "npm:usagecount@0.1"
       ],
       "overrides": {
         "zod-validation-error": "^4.0.0"
