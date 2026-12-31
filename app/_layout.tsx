@@ -64,7 +64,7 @@ function useSetupAuth() {
       setSession(session);
       setReady(true);
       if (session?.user.id) {
-        purchases.logIn(session.user.id);
+        purchases.logIn(session.user.id).catch((e) => captureError(e, { feature: 'rc-login' }));
         registerPushToken();
       }
     });
@@ -74,7 +74,7 @@ function useSetupAuth() {
     } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       if (event === 'SIGNED_IN' && session?.user.id) {
-        purchases.logIn(session.user.id);
+        purchases.logIn(session.user.id).catch((e) => captureError(e, { feature: 'rc-login' }));
         registerPushToken();
       } else if (event === 'SIGNED_OUT') {
         purchases.logOut().catch((e) => captureError(e, { feature: 'rc-logout' }));

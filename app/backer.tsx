@@ -8,6 +8,7 @@ import { PURCHASES_ERROR_CODE } from '@/lib/purchases';
 import { BackerBadge } from '@/components/BackerBadge';
 import { haptics } from '@/lib/haptics';
 import { useBackerContext } from '@/lib/backerContext';
+import { captureError } from '@/lib/usage';
 
 const PRIVACY_POLICY_URL = 'https://caliburr.coffee/privacy';
 const TOS_URL = 'https://caliburr.coffee/terms';
@@ -62,6 +63,7 @@ export default function BackerScreen() {
       const code = (e as { code?: number })?.code;
       const isCancelled = code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
       if (!isCancelled) {
+        captureError(e, { feature: 'backer_purchase', plan: selected });
         haptics.error();
         const msg = e instanceof Error ? e.message : 'Something went wrong. Please try again.';
         Alert.alert('Purchase failed', msg);
@@ -84,7 +86,8 @@ export default function BackerScreen() {
       } else {
         Alert.alert('Nothing to restore', 'No active Backer subscription found.');
       }
-    } catch {
+    } catch (e) {
+      captureError(e, { feature: 'backer_restore' });
       haptics.error();
       Alert.alert('Restore failed', 'Please try again.');
     } finally {
