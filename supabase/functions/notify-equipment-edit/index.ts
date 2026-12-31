@@ -14,6 +14,9 @@ function json(body: unknown, status = 200) {
   });
 }
 
+/** Emails one person's edits can cause in a day. Later edits still wait in the admin panel. */
+const DAILY_EMAILS = 20;
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -87,6 +90,35 @@ Deno.serve(async (req) => {
   if (!resendKey || !adminEmail) {
     // Silently succeed if email isn't configured yet — don't block the user flow
     return json({ ok: true, skipped: 'email-not-configured' });
+  }
+
+  const sinceYesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const counts = await Promise.all(
+    ['grinder_edits', 'machine_edits'].map((table) =>
+      adminClient
+        .from(table)
+        .select('id', { count: 'exact', head: true })
+        .eq('proposed_by', user.id)
+        .gte('notified_at', sinceYesterday),
+    ),
+  );
+  if (counts.reduce((sum, { count }) => sum + (count ?? 0), 0) >= DAILY_EMAILS) {
+    return json({ ok: true, skipped: 'daily-limit' });
+  }
+
+  // Claimed before sending, in one step, so calling this again or many times at once sends one email.
+  const { data: claimed, error: claimError } = await adminClient
+    .from(isGrinder ? 'grinder_edits' : 'machine_edits')
+    .update({ notified_at: new Date().toISOString() })
+    .eq('id', editId)
+    .is('notified_at', null)
+    .select('id');
+  if (claimError) {
+    console.error('could not claim edit', { editId, error: claimError.message });
+    return json({ ok: true, emailed: false });
+  }
+  if (!claimed.length) {
+    return json({ ok: true, skipped: 'already-sent' });
   }
 
   // PostgREST types an embedded relation as an array even when the FK makes it
