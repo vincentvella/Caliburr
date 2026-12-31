@@ -12,9 +12,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { useEffect, useState } from 'react';
-import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
-import { usage } from '@/lib/usage';
+import { captureError, usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import type { RecipeTry } from '@/lib/types';
 
@@ -119,7 +118,7 @@ export function TriedThisModal({ visible, onClose, recipeId, existing, onSaved }
     setSaving(false);
 
     if (dbError) {
-      Sentry.captureException(dbError, { tags: { feature: 'recipe-try', stage: 'upsert' } });
+      captureError(dbError, { feature: 'recipe-try', stage: 'upsert' });
       setError(dbError.message);
       return;
     }

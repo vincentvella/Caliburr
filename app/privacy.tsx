@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 
 const SUPPORT_URL = 'https://caliburr.coffee/support';
 
-const EFFECTIVE_DATE = 'December 30, 2026';
+const EFFECTIVE_DATE = 'December 31, 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -81,10 +81,6 @@ export default function PrivacyPolicyScreen() {
               send them to your device.
             </Li>
             <Li>
-              <Strong>Crash and error reports</Strong> — what went wrong, your device type and
-              system version, your IP address, and sometimes your account ID.
-            </Li>
-            <Li>
               <Strong>Purchases</Strong> — if you become a Backer, your subscription status. We
               never see your card details.
             </Li>
@@ -94,21 +90,25 @@ export default function PrivacyPolicyScreen() {
             </P>
           </Section>
 
-          <Section title="Anonymous Usage">
+          <Section title="Anonymous Usage and Errors">
             <P>
               The mobile app counts when it is opened, which screens are visited, and when a brew is
-              added, tried or upvoted, or gear is added. This shows us what is worth improving. Each
-              count comes with:
+              added, tried or upvoted, or gear is added. It also reports where in the app&apos;s
+              code something went wrong. This shows us what is worth improving. Each one comes with:
             </P>
             <Li>
               A random ID made on your device, which is not connected to your account or email
               address.
             </Li>
-            <Li>The app&apos;s version, the kind of device and its system version.</Li>
+            <Li>
+              The app&apos;s version, your device&apos;s model and screen size, and its system
+              version.
+            </Li>
             <P className="mt-2">
-              It never includes your brews, gear, notes or anything you type. To stop it, turn off{' '}
-              <Strong>Profile → Share anonymous usage</Strong>. That also erases the random ID from
-              your device.
+              It never includes your brews, gear, notes or anything you type, and error messages
+              that could mention them are removed before they are sent. To stop all of it, turn off{' '}
+              <Strong>Profile → Share anonymous usage and errors</Strong>. That also erases the
+              random ID from your device.
             </P>
           </Section>
 
@@ -142,7 +142,8 @@ export default function PrivacyPolicyScreen() {
               <Strong>Supabase</Strong> — accounts, brews, gear and photos.
             </Li>
             <Li>
-              <Strong>Sentry</Strong> — crash and error reports.
+              <Strong>Sentry</Strong> — crash and error reports from version 1.0 of the app only,
+              with your IP address. Later versions do not use it.
             </Li>
             <Li>
               <Strong>RevenueCat</Strong> — Backer subscriptions, using your account ID.
@@ -151,9 +152,9 @@ export default function PrivacyPolicyScreen() {
               <Strong>Expo</Strong> — notifications and app updates.
             </Li>
             <Li>
-              <Strong>PostHog</Strong> — the anonymous usage counts. Your IP address reaches it when
-              a count is sent, but we have set it not to keep the address or work out your location
-              from it.
+              <Strong>PostHog</Strong> — the anonymous usage counts and error reports. Your IP
+              address reaches it when one is sent, but we have set it not to keep the address or
+              work out your location from it.
             </Li>
             <P className="mt-2">
               If you sign in with Apple or Google, they handle that sign-in under their own

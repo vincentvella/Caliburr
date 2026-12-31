@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 
 interface State {
   hasError: boolean;
@@ -15,7 +15,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   }
 
   componentDidCatch(error: Error) {
-    Sentry.captureException(error);
+    captureError(error, { feature: 'error-boundary' });
   }
 
   render() {

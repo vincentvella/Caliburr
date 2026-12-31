@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from './supabase';
 
 /**
@@ -40,11 +40,11 @@ export async function registerPushToken(): Promise<void> {
   } catch (e) {
     // Android without FCM credentials throws "Default FirebaseApp is not
     // initialized" — expected until the firebase setup ships in a build,
-    // not worth Sentry-reporting on every launch.
+    // not worth reporting on every launch.
     const message = (e as Error)?.message ?? '';
     if (Platform.OS === 'android' && message.includes('FirebaseApp is not initialized')) {
       return;
     }
-    Sentry.captureException(e, { tags: { feature: 'push-tokens', stage: 'register' } });
+    captureError(e, { feature: 'push-tokens', stage: 'register' });
   }
 }

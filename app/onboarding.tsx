@@ -9,7 +9,7 @@ import { pickAndUploadAvatar } from '@/lib/uploadImage';
 import { GrinderModal } from '@/components/equipment/GrinderModal';
 import { MachineModal } from '@/components/equipment/MachineModal';
 import { EditableAvatar } from '@/components/EditableAvatar';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 
 type Step = 'welcome' | 'profile' | 'grinder' | 'machine' | 'done';
 const STEP_ORDER: Step[] = ['welcome', 'profile', 'grinder', 'machine', 'done'];
@@ -87,9 +87,7 @@ export default function OnboardingScreen() {
         setNameError('That handle is already taken. Try another.');
         return false;
       }
-      Sentry.captureException(error, {
-        tags: { feature: 'onboarding', stage: 'profile-save' },
-      });
+      captureError(error, { feature: 'onboarding', stage: 'profile-save' });
       setNameError('Could not save. Please try again.');
       return false;
     }

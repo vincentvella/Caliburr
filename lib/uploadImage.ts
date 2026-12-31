@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { Alert } from 'react-native';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from '@/lib/supabase';
 
 // Output is always 1200×900 JPEG at 80% — reliably 150–400 KB, never approaching 2 MB
@@ -74,9 +74,9 @@ export async function pickAndUploadImage(folder: string): Promise<string | null>
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      Sentry.captureMessage('pickAndUploadImage: no authenticated user', {
-        level: 'warning',
-        tags: { feature: 'image-upload', folder },
+      captureError(new Error('pickAndUploadImage: no authenticated user'), {
+        feature: 'image-upload',
+        folder,
       });
       return null;
     }
@@ -86,14 +86,9 @@ export async function pickAndUploadImage(folder: string): Promise<string | null>
     const arrayBuffer = await response.arrayBuffer();
 
     if (arrayBuffer.byteLength === 0) {
-      Sentry.captureMessage('pickAndUploadImage: empty arrayBuffer after fetch', {
-        level: 'error',
-        tags: { feature: 'image-upload', folder },
-        extra: {
-          processedUri: processed.uri,
-          processedWidth: processed.width,
-          processedHeight: processed.height,
-        },
+      captureError(new Error('pickAndUploadImage: empty arrayBuffer after fetch'), {
+        feature: 'image-upload',
+        folder,
       });
       Alert.alert('Upload failed', 'Could not read image data. Please try again.');
       return null;
@@ -104,14 +99,7 @@ export async function pickAndUploadImage(folder: string): Promise<string | null>
       .upload(fileName, arrayBuffer, { contentType: 'image/jpeg', upsert: false });
 
     if (error) {
-      Sentry.captureException(error, {
-        tags: { feature: 'image-upload', folder, stage: 'storage-upload' },
-        extra: {
-          fileName,
-          byteLength: arrayBuffer.byteLength,
-          userId: user.id,
-        },
-      });
+      captureError(error, { feature: 'image-upload', folder, stage: 'storage-upload' });
       Alert.alert('Upload failed', 'Could not upload image. Please try again.');
       return null;
     }
@@ -119,9 +107,7 @@ export async function pickAndUploadImage(folder: string): Promise<string | null>
     const { data } = supabase.storage.from('equipment-images').getPublicUrl(fileName);
     return data.publicUrl;
   } catch (e) {
-    Sentry.captureException(e, {
-      tags: { feature: 'image-upload', folder, stage: 'unhandled' },
-    });
+    captureError(e, { feature: 'image-upload', folder, stage: 'unhandled' });
     Alert.alert('Upload failed', 'Something went wrong. Please try again.');
     return null;
   }
@@ -181,10 +167,7 @@ export async function pickAndUploadAvatar(): Promise<string | null> {
       .upload(fileName, arrayBuffer, { contentType: 'image/jpeg', upsert: true });
 
     if (error) {
-      Sentry.captureException(error, {
-        tags: { feature: 'avatar-upload', stage: 'storage-upload' },
-        extra: { fileName, userId: user.id },
-      });
+      captureError(error, { feature: 'avatar-upload', stage: 'storage-upload' });
       Alert.alert('Upload failed', 'Could not upload avatar. Please try again.');
       return null;
     }
@@ -193,7 +176,7 @@ export async function pickAndUploadAvatar(): Promise<string | null> {
     // Cache-buster: same path is reused, so URLs need to change to refresh.
     return `${data.publicUrl}?v=${Date.now()}`;
   } catch (e) {
-    Sentry.captureException(e, { tags: { feature: 'avatar-upload', stage: 'unhandled' } });
+    captureError(e, { feature: 'avatar-upload', stage: 'unhandled' });
     Alert.alert('Upload failed', 'Something went wrong. Please try again.');
     return null;
   }

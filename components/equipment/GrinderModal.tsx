@@ -17,9 +17,8 @@ import { LegendList } from '@legendapp/list';
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
 import { useForm } from '@tanstack/react-form';
-import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
-import { usage } from '@/lib/usage';
+import { captureError, usage } from '@/lib/usage';
 import { adminInvoke } from '@/lib/adminInvoke';
 import { useQuery } from '@/hooks/useQuery';
 import { unwrap } from '@/lib/api';
@@ -155,10 +154,7 @@ export function GrinderModal({ visible, onClose, onAdded, existingIds, editGrind
     setAddingId(null);
 
     if (error) {
-      Sentry.captureException(error, {
-        tags: { feature: 'add-gear', kind: 'grinder' },
-        extra: { grinderId: grinder.id, userId: user.id },
-      });
+      captureError(error, { feature: 'add-gear', kind: 'grinder' });
       Alert.alert('Could not add grinder', 'Please try again.');
       return;
     }
@@ -632,10 +628,7 @@ function GrinderForm({
               editId: edit.id,
             }).then(({ error }) => {
               if (error) {
-                Sentry.captureException(error, {
-                  tags: { feature: 'notify-equipment-edit', kind: 'grinder' },
-                  extra: { editId: edit.id, grinderId: reviewGrinder.id },
-                });
+                captureError(error, { feature: 'notify-equipment-edit', kind: 'grinder' });
               }
             });
           } else {
@@ -696,11 +689,9 @@ function GrinderForm({
           onDone(data);
         }
       } catch (e) {
-        Sentry.captureException(e, {
-          tags: {
-            feature: 'grinder-form-submit',
-            mode: isReview ? 'review' : editGrinder ? 'edit' : 'create',
-          },
+        captureError(e, {
+          feature: 'grinder-form-submit',
+          mode: isReview ? 'review' : editGrinder ? 'edit' : 'create',
         });
         haptics.error();
         setSubmitError(e instanceof Error ? e.message : 'Something went wrong');

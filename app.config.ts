@@ -144,7 +144,7 @@ const config: ExpoConfig = {
     // GoogleUtilities and RecaptchaInterop additionally opt into module maps,
     // which is the fix CocoaPods recommends for the AppCheckCore case above.
     //
-    // GTMSessionFetcher and Sentry are declared by subspec because that is what
+    // GTMSessionFetcher is declared by subspec because that is what
     // the graph actually depends on; naming the root pod would pull in its
     // default subspecs and install more than we build today.
     [
@@ -165,19 +165,12 @@ const config: ExpoConfig = {
             { name: 'ReachabilitySwift', version: '5.2.4' },
             { name: 'RecaptchaInterop', version: '101.0.0', modular_headers: true },
             { name: 'RevenueCat', version: '5.67.1' },
-            { name: 'Sentry/HybridSDK', version: '8.58.0' },
           ],
         },
       },
     ],
-    [
-      '@sentry/react-native/expo',
-      {
-        url: 'https://sentry.io/',
-        project: 'caliburr',
-        organization: 'vellapps-s1',
-      },
-    ],
+    // Sends PostHog the source maps that make error reports readable. Fails the build without `bunx hog auth login`.
+    ...(process.env.POSTHOG_UPLOAD === '1' ? ['posthog-react-native/expo'] : []),
     'expo-apple-authentication',
     [
       '@react-native-google-signin/google-signin',

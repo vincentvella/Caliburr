@@ -25,7 +25,8 @@
         "resourceClass": "m-medium"
       },
       "env": {
-        "EXPO_PUBLIC_POSTHOG_KEY": "phc_nZMr2xBexYCPYKYgTDD6ouzwp8k9P7HaB3vf4mw2dbNh"
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_nZMr2xBexYCPYKYgTDD6ouzwp8k9P7HaB3vf4mw2dbNh",
+        "POSTHOG_UPLOAD": "1"
       },
       "channel": "production"
     }

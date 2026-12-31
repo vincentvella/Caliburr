@@ -15,9 +15,8 @@ import {
 import { LegendList } from '@legendapp/list';
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useFocusEffect, router } from 'expo-router';
-import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
-import { usage } from '@/lib/usage';
+import { captureError, usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import { type RecipeWithJoins, type BrewMethod, BREW_METHOD_LABELS } from '@/lib/types';
 import { Constants } from '@/lib/database.types';
@@ -398,10 +397,7 @@ export default function ExploreScreen() {
         .eq('recipe_id', recipeId)
         .eq('user_id', currentUserId);
       if (error) {
-        Sentry.captureException(error, {
-          tags: { feature: 'upvote', stage: 'remove', surface: 'feed' },
-          extra: { recipeId, userId: currentUserId },
-        });
+        captureError(error, { feature: 'upvote', stage: 'remove', surface: 'feed' });
         haptics.error();
         setUpvotedIds((prev) => new Set(prev).add(recipeId));
         setRecipes((prev) =>
@@ -414,10 +410,7 @@ export default function ExploreScreen() {
         .from('recipe_upvotes')
         .insert({ recipe_id: recipeId, user_id: currentUserId });
       if (error) {
-        Sentry.captureException(error, {
-          tags: { feature: 'upvote', stage: 'add', surface: 'feed' },
-          extra: { recipeId, userId: currentUserId },
-        });
+        captureError(error, { feature: 'upvote', stage: 'add', surface: 'feed' });
         haptics.error();
         setUpvotedIds((prev) => {
           const next = new Set(prev);
