@@ -14,6 +14,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useForm, useStore } from '@tanstack/react-form';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import {
   type Grinder,
@@ -218,6 +219,7 @@ export default function NewRecipeScreen() {
       });
 
       if (!error) {
+        usage?.capture('recipe added', {});
         haptics.success();
         router.back();
       } else {

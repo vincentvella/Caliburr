@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import type { RecipeTry } from '@/lib/types';
 
@@ -123,6 +124,7 @@ export function TriedThisModal({ visible, onClose, recipeId, existing, onSaved }
       return;
     }
 
+    usage?.capture('recipe tried', {});
     haptics.success();
     onSaved(data as RecipeTry);
     onClose();

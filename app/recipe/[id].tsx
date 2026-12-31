@@ -13,6 +13,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { haptics } from '@/lib/haptics';
 import { promptReport } from '@/lib/report';
 import {
@@ -232,6 +233,8 @@ export default function RecipeDetailScreen() {
         setUpvoted(false);
         setRecipe((r) => (r ? { ...r, upvotes: r.upvotes - 1 } : r));
         Alert.alert('Error', 'Failed to upvote. Please try again.');
+      } else {
+        usage?.capture('recipe upvoted', {});
       }
     }
   }

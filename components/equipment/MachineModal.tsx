@@ -18,6 +18,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { adminInvoke } from '@/lib/adminInvoke';
 import { useQuery } from '@/hooks/useQuery';
 import { unwrap } from '@/lib/api';
@@ -162,6 +163,7 @@ export function MachineModal({ visible, onClose, onAdded, existingIds, editMachi
       return;
     }
 
+    usage?.capture('gear added', { kind: 'machine' });
     onAdded();
     handleClose();
   }

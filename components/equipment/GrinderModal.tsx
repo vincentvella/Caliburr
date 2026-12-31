@@ -19,6 +19,7 @@ import { router } from 'expo-router';
 import { useForm } from '@tanstack/react-form';
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
+import { usage } from '@/lib/usage';
 import { adminInvoke } from '@/lib/adminInvoke';
 import { useQuery } from '@/hooks/useQuery';
 import { unwrap } from '@/lib/api';
@@ -162,6 +163,7 @@ export function GrinderModal({ visible, onClose, onAdded, existingIds, editGrind
       return;
     }
 
+    usage?.capture('gear added', { kind: 'grinder' });
     onAdded();
     handleClose();
   }

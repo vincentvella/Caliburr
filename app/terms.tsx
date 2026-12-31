@@ -207,8 +207,8 @@ export default function TermsOfServiceScreen() {
 
           <Section title="Termination">
             <P>
-              You may delete your account at any time from{' '}
-              <Strong>Profile → Account Settings → Delete Account</Strong>.
+              You may delete your account at any time from <Strong>Profile → Delete Account</Strong>
+              .
             </P>
             <P>
               We may suspend or terminate your account if you violate these terms. Upon termination,
