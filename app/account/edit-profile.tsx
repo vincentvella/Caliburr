@@ -12,7 +12,7 @@ import {
 import { textInputStyle } from '@/lib/styles';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from '@/lib/supabase';
 import { pickAndUploadAvatar } from '@/lib/uploadImage';
 import { EditableAvatar } from '@/components/EditableAvatar';
@@ -98,12 +98,12 @@ export default function EditProfileScreen() {
     setSaving(false);
     if (error) {
       // Postgres unique violation = 23505. Surface a friendly inline message
-      // and don't ping Sentry — this is an expected user error.
+      // and don't report it — this is an expected user error.
       if (error.code === '23505') {
         setNameError('That handle is already taken. Try another.');
         return;
       }
-      Sentry.captureException(error, { tags: { feature: 'profile', stage: 'name-update' } });
+      captureError(error, { feature: 'profile', stage: 'name-update' });
       Alert.alert('Error', 'Could not save your name. Please try again.');
       return;
     }
@@ -121,7 +121,7 @@ export default function EditProfileScreen() {
         .update({ avatar_url: url })
         .eq('user_id', userId);
       if (error) {
-        Sentry.captureException(error, { tags: { feature: 'profile', stage: 'avatar-update' } });
+        captureError(error, { feature: 'profile', stage: 'avatar-update' });
         Alert.alert('Error', 'Avatar uploaded but profile not saved. Please try again.');
       } else {
         setAvatarUrl(url);

@@ -99,13 +99,18 @@ EXPO_PUBLIC_SUPABASE_URL=
 EXPO_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
-## Anonymous usage counts
+## Anonymous usage and errors
 
-`lib/usage.ts` sends them to PostHog through our own `usagecount` package. One PostHog project is
-shared by all our apps, so filter by `app` = `caliburr`. Send only what's in `Events`, never a name,
-note, record ID or account, and keep `app/privacy.tsx` and App Store Connect's privacy answers in
-step. The key is in `eas.json`'s production profile, so development builds and the website send
-nothing and hide the setting.
+`lib/usage.ts` sends both to PostHog with its own library, under a random ID. One PostHog project is
+shared by all our apps, so filter by `app` = `caliburr`. Report a handled error with
+`captureError(error, { feature, stage })`. Send only what's in `Events`, and never a name, note,
+record ID or account, in tags either. `lib/usageClean.ts` removes any error message it doesn't know to
+be safe. Keep `app/privacy.tsx` and App Store Connect's privacy answers in step.
+
+The key is in `eas.json`'s production profile, so development builds send nothing and hide the setting.
+`lib/usage.web.ts` keeps all of it out of the website. Production builds upload source maps
+(`POSTHOG_UPLOAD`), so the Mac that builds needs `bunx hog auth login` once. Native crashes aren't
+reported: see Xcode's Organizer and Play Console's vitals.
 
 ## Commands
 
@@ -138,12 +143,8 @@ not live anywhere argent can tell you about.
 
 - **Bundle id is `coffee.caliburr.app`** — use it with `launch-app` / `restart-app`.
 - **A dev build is required; Expo Go will not run this app.** google-signin,
-  react-native-purchases, react-native-mmkv and Sentry are all native modules.
+  react-native-purchases and react-native-mmkv are all native modules.
   Use `bun run ios` / `bun run android` to build and install first.
-- **Sentry is disabled on simulators.** `Sentry.init` is wrapped in
-  `if (Constants.isDevice)` in `app/_layout.tsx`, which is false on a simulator.
-  So no events are captured there, and `Sentry.wrap` logs "App Start Span could
-  not be finished" on every launch. That warning is expected, not a fault.
 - **`?screenshot=1` changes what the app renders.** `useScreenshotMode` latches
   once any route is opened with it and stays on for the session, making
   `/grinder/[id]` and the recipes tab show fabricated aggregate stats for

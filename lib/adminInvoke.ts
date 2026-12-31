@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from './supabase';
 
 /**
@@ -23,7 +23,7 @@ export async function adminInvoke<T = unknown>(
 
   if (!session?.access_token) {
     const err = new Error('Not authenticated');
-    Sentry.captureException(err, { tags: { feature: 'edge-function', fn, stage: 'no-session' } });
+    captureError(err, { feature: 'edge-function', fn, stage: 'no-session' });
     return { data: null, error: err };
   }
 
@@ -33,14 +33,7 @@ export async function adminInvoke<T = unknown>(
   });
 
   if (error) {
-    let responseBody: unknown;
-    try {
-      responseBody = await (error as { context?: Response }).context?.json();
-    } catch {}
-    Sentry.captureException(error, {
-      tags: { feature: 'edge-function', fn },
-      extra: { responseBody, userId: session.user?.id },
-    });
+    captureError(error, { feature: 'edge-function', fn });
   }
 
   return { data, error };

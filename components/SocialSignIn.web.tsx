@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useUniwind } from 'uniwind';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from '@/lib/supabase';
 
 const REDIRECT_TO =
@@ -13,7 +13,7 @@ export function SocialSignIn({ onError }: { onError?: (msg: string) => void }) {
   const [busy, setBusy] = useState<'apple' | 'google' | null>(null);
 
   function reportError(stage: string, err: unknown, msg: string) {
-    Sentry.captureException(err, { tags: { feature: 'social-auth', stage } });
+    captureError(err, { feature: 'social-auth', stage });
     if (onError) onError(msg);
     else Alert.alert('Sign-in failed', msg);
   }

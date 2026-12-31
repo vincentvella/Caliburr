@@ -16,9 +16,8 @@ import {
 import { LegendList } from '@legendapp/list';
 import { useState, useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
-import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
-import { usage } from '@/lib/usage';
+import { captureError, usage } from '@/lib/usage';
 import { adminInvoke } from '@/lib/adminInvoke';
 import { useQuery } from '@/hooks/useQuery';
 import { unwrap } from '@/lib/api';
@@ -155,10 +154,7 @@ export function MachineModal({ visible, onClose, onAdded, existingIds, editMachi
     setAdding(false);
 
     if (error) {
-      Sentry.captureException(error, {
-        tags: { feature: 'add-gear', kind: 'machine' },
-        extra: { machineId: machine.id, userId: user.id },
-      });
+      captureError(error, { feature: 'add-gear', kind: 'machine' });
       Alert.alert('Could not add machine', 'Please try again.');
       return;
     }
@@ -575,10 +571,7 @@ function MachineForm({
               editId: edit.id,
             }).then(({ error }) => {
               if (error) {
-                Sentry.captureException(error, {
-                  tags: { feature: 'notify-equipment-edit', kind: 'machine' },
-                  extra: { editId: edit.id, machineId: reviewMachine.id },
-                });
+                captureError(error, { feature: 'notify-equipment-edit', kind: 'machine' });
               }
             });
           } else {
@@ -632,11 +625,9 @@ function MachineForm({
         haptics.success();
         onDone(machine);
       } catch (e) {
-        Sentry.captureException(e, {
-          tags: {
-            feature: 'machine-form-submit',
-            mode: isReview ? 'review' : editMachine ? 'edit' : 'create',
-          },
+        captureError(e, {
+          feature: 'machine-form-submit',
+          mode: isReview ? 'review' : editMachine ? 'edit' : 'create',
         });
         haptics.error();
         setSubmitError(e instanceof Error ? e.message : 'Something went wrong');

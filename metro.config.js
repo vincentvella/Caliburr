@@ -1,7 +1,8 @@
 const { withUniwindConfig } = require('uniwind/metro');
-const { getSentryExpoConfig } = require('@sentry/react-native/metro');
+const { getPostHogExpoConfig } = require('posthog-react-native/metro');
 
-const config = getSentryExpoConfig(__dirname);
+// Expo's default config, plus the ids that match an error report to its source maps.
+const config = getPostHogExpoConfig(__dirname);
 
 module.exports = withUniwindConfig(config, {
   cssEntryFile: './global.css',

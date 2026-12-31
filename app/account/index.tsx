@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '@/lib/supabase';
 
@@ -35,7 +35,7 @@ export default function AccountScreen() {
     setSigningOut(true);
     const { error } = await supabase.auth.signOut();
     if (error) {
-      Sentry.captureException(error, { tags: { feature: 'sign-out' } });
+      captureError(error, { feature: 'sign-out' });
       setSigningOut(false);
       Alert.alert('Error', 'Failed to sign out. Please try again.');
     }
@@ -69,10 +69,7 @@ export default function AccountScreen() {
                 const body = await (error as { context?: Response }).context?.json();
                 if (body?.error) message = body.error;
               } catch {}
-              Sentry.captureException(error, {
-                tags: { feature: 'delete-account', stage: 'edge-function' },
-                extra: { message },
-              });
+              captureError(error, { feature: 'delete-account', stage: 'edge-function' });
               Alert.alert('Error', message);
             } else {
               await supabase.auth.signOut();
@@ -216,12 +213,6 @@ export default function AccountScreen() {
               className="bg-oat-100 dark:bg-ristretto-800 border border-latte-200 dark:border-ristretto-700 rounded-xl px-4 py-3 mb-2"
             >
               <Text className="text-latte-700 dark:text-latte-300 text-sm">Preview onboarding</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => Sentry.captureException(new Error('Sentry test error'))}
-              className="bg-oat-100 dark:bg-ristretto-800 border border-latte-200 dark:border-ristretto-700 rounded-xl px-4 py-3 mb-2"
-            >
-              <Text className="text-latte-700 dark:text-latte-300 text-sm">Test Sentry</Text>
             </TouchableOpacity>
           </View>
         )}

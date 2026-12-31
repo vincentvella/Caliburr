@@ -31,29 +31,7 @@ import { BackerProvider } from '@/lib/backerContext';
 import * as purchases from '@/lib/purchases';
 import { registerPushToken } from '@/lib/pushTokens';
 import { useNotificationDeepLink } from '@/lib/notifications';
-import Constants from 'expo-constants';
-import * as Sentry from '@sentry/react-native';
-import { routeName, useCountUsage } from 'usagecount/react-native';
-import { usage } from '@/lib/usage';
-
-// Skip Sentry on simulators/emulators — local dev noise isn't worth tracking
-// and screenshot runs hit error paths intentionally. Constants.isDevice is
-// false on iOS Simulator / Android Emulator, true on real hardware.
-if (Constants.isDevice) {
-  Sentry.init({
-    dsn: 'https://ec665051bfa92a01b6c78be7ca49b630@o917174.ingest.us.sentry.io/4511239753433088',
-
-    // Adds more context data to events (IP address, cookies, user, etc.)
-    // For more information, visit: https://docs.sentry.io/platforms/react-native/data-management/data-collected/
-    sendDefaultPii: true,
-
-    // Enable Logs
-    enableLogs: true,
-
-    // uncomment the line below to enable Spotlight (https://spotlightjs.com)
-    // spotlight: __DEV__,
-  });
-}
+import { captureError, usage } from '@/lib/usage';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -99,9 +77,7 @@ function useSetupAuth() {
         purchases.logIn(session.user.id);
         registerPushToken();
       } else if (event === 'SIGNED_OUT') {
-        purchases
-          .logOut()
-          .catch((e) => Sentry.captureException(e, { tags: { feature: 'rc-logout' } }));
+        purchases.logOut().catch((e) => captureError(e, { feature: 'rc-logout' }));
       } else if (event === 'PASSWORD_RECOVERY') {
         setIsRecovery(true);
         router.replace('/(auth)/reset-password');
@@ -169,12 +145,20 @@ function useAuthGate(session: Session | null, ready: boolean, isRecovery: boolea
   }, [session, ready, segments, isRecovery]);
 }
 
-function CountUsage({ signedIn }: { signedIn: boolean }) {
+function useCountScreens(signedIn: boolean) {
   const segments = useSegments();
   // Explore is the tabs' index, so it has no name of its own. Signed out, it's only
   // passed through on the way to sign-in.
   const explore = signedIn && segments[0] === '(tabs)' ? 'explore' : '';
-  useCountUsage(usage, routeName(segments) || explore);
+  // The route's pattern, such as "recipe/[id]", never the ID itself
+  const screen = segments.filter((s) => !s.startsWith('(')).join('/') || explore;
+  useEffect(() => {
+    if (screen) usage?.screen(screen);
+  }, [screen]);
+}
+
+function CountScreens({ signedIn }: { signedIn: boolean }) {
+  useCountScreens(signedIn);
   return null;
 }
 
@@ -188,12 +172,12 @@ async function handleDeepLink(url: string) {
   if (url.includes('code=')) {
     const { error } = await supabase.auth.exchangeCodeForSession(url);
     if (error) {
-      Sentry.captureException(error, { extra: { context: 'auth_code_exchange' } });
+      captureError(error, { feature: 'auth_code_exchange' });
     }
   }
 }
 
-export default Sentry.wrap(function RootLayout() {
+export default function RootLayout() {
   const { session, ready, isRecovery } = useSetupAuth();
   const { theme } = useUniwind();
 
@@ -219,7 +203,7 @@ export default Sentry.wrap(function RootLayout() {
     <ThemeProvider>
       <BackerProvider>
         <ErrorBoundary>
-          <CountUsage signedIn={!!session} />
+          <CountScreens signedIn={!!session} />
           <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
@@ -243,4 +227,4 @@ export default Sentry.wrap(function RootLayout() {
       </BackerProvider>
     </ThemeProvider>
   );
-});
+}

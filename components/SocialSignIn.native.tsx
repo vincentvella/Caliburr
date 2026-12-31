@@ -9,7 +9,7 @@ import {
 } from '@react-native-google-signin/google-signin';
 import { Ionicons } from '@expo/vector-icons';
 import { useUniwind } from 'uniwind';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from '@/lib/supabase';
 
 const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
@@ -44,7 +44,7 @@ export function SocialSignIn({ onError }: { onError?: (msg: string) => void }) {
   const appleAvailable = useAppleAvailability();
 
   function reportError(stage: string, err: unknown, msg: string) {
-    Sentry.captureException(err, { tags: { feature: 'social-auth', stage } });
+    captureError(err, { feature: 'social-auth', stage });
     if (onError) onError(msg);
     else Alert.alert('Sign-in failed', msg);
   }
@@ -98,7 +98,7 @@ export function SocialSignIn({ onError }: { onError?: (msg: string) => void }) {
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
       const result = await GoogleSignin.signIn();
       // v16 returns `{ type: 'cancelled' }` on dismiss instead of throwing —
-      // bail silently so we don't false-positive Sentry as "no idToken".
+      // bail silently so we don't report it as "no idToken".
       if (result.type === 'cancelled') return;
       const idToken = result.data?.idToken;
       if (!idToken) {

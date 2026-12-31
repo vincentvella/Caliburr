@@ -12,7 +12,7 @@ import {
 import { useUniwind } from 'uniwind';
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
-import * as Sentry from '@sentry/react-native';
+import { captureError } from '@/lib/usage';
 import { supabase } from '@/lib/supabase';
 import { haptics } from '@/lib/haptics';
 import { GrinderModal } from '@/components/equipment/GrinderModal';
@@ -170,10 +170,7 @@ export default function GearScreen() {
               .eq('user_id', user.id)
               .eq('grinder_id', grinderId);
             if (error) {
-              Sentry.captureException(error, {
-                tags: { feature: 'equipment-remove', kind: 'grinder' },
-                extra: { grinderId, userId: user.id },
-              });
+              captureError(error, { feature: 'equipment-remove', kind: 'grinder' });
               Alert.alert('Error', 'Failed to remove grinder. Please try again.');
             } else {
               setGrinders((prev) => prev.filter((g) => g.grinder_id !== grinderId));
@@ -203,10 +200,7 @@ export default function GearScreen() {
               .eq('user_id', user.id)
               .eq('brew_machine_id', machineId);
             if (error) {
-              Sentry.captureException(error, {
-                tags: { feature: 'equipment-remove', kind: 'machine' },
-                extra: { machineId, userId: user.id },
-              });
+              captureError(error, { feature: 'equipment-remove', kind: 'machine' });
               Alert.alert('Error', 'Failed to remove machine. Please try again.');
             } else {
               setMachines((prev) => prev.filter((m) => m.brew_machine_id !== machineId));
@@ -255,10 +249,7 @@ export default function GearScreen() {
         if (r2.error) throw r2.error;
       }
     } catch (e) {
-      Sentry.captureException(e, {
-        tags: { feature: 'set-default', kind: 'grinder' },
-        extra: { grinderId, userId: user.id, isAlreadyDefault },
-      });
+      captureError(e, { feature: 'set-default', kind: 'grinder' });
       // Revert optimistic update
       await fetchEquipment();
       Alert.alert('Error', 'Failed to update default grinder. Please try again.');
@@ -303,10 +294,7 @@ export default function GearScreen() {
         if (r2.error) throw r2.error;
       }
     } catch (e) {
-      Sentry.captureException(e, {
-        tags: { feature: 'set-default', kind: 'machine' },
-        extra: { machineId, userId: user.id, isAlreadyDefault },
-      });
+      captureError(e, { feature: 'set-default', kind: 'machine' });
       // Revert optimistic update
       await fetchEquipment();
       Alert.alert('Error', 'Failed to update default machine. Please try again.');
