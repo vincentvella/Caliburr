@@ -165,6 +165,7 @@ export type Database = {
           created_at: string
           grinder_id: string
           id: string
+          notified_at: string | null
           payload: Json
           proposed_by: string | null
           reviewed_at: string | null
@@ -174,6 +175,7 @@ export type Database = {
           created_at?: string
           grinder_id: string
           id?: string
+          notified_at?: string | null
           payload: Json
           proposed_by?: string | null
           reviewed_at?: string | null
@@ -183,6 +185,7 @@ export type Database = {
           created_at?: string
           grinder_id?: string
           id?: string
+          notified_at?: string | null
           payload?: Json
           proposed_by?: string | null
           reviewed_at?: string | null
@@ -284,6 +287,7 @@ export type Database = {
           created_at: string
           id: string
           machine_id: string
+          notified_at: string | null
           payload: Json
           proposed_by: string | null
           reviewed_at: string | null
@@ -293,6 +297,7 @@ export type Database = {
           created_at?: string
           id?: string
           machine_id: string
+          notified_at?: string | null
           payload: Json
           proposed_by?: string | null
           reviewed_at?: string | null
@@ -302,6 +307,7 @@ export type Database = {
           created_at?: string
           id?: string
           machine_id?: string
+          notified_at?: string | null
           payload?: Json
           proposed_by?: string | null
           reviewed_at?: string | null
